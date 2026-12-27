@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fleet — Command a fleet of AI coding agents</title>
+  <meta name="description" content="Fleet is a local-first desktop app for running several AI coding agents in parallel, each in its own Docker sandbox, with live cost, token, and context telemetry.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://fleet-agents.com/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fleet-agents.com/">
+  <meta property="og:title" content="Fleet — Command a fleet of AI coding agents">
+  <meta property="og:description" content="Run several coding agents in parallel, each sandboxed, all supervised from one window.">
+  <meta property="og:image" content="https://fleet-agents.com/assets/img/top-strip-chips.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav wrap">
+    <a class="brand" href="#top" aria-label="Fleet home">
+      <span class="brand-mark" aria-hidden="true">f</span> Fleet
+    </a>
+    <nav aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#agents">Agents</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/ImIOImI/claude-fleet">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero wrap" id="top">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Local-first · Open source</p>
+      <h1>Command a fleet of AI&nbsp;coding agents — from one window.</h1>
+      <p class="lede">
+        Launch, watch, and steer several coding agents side by side. Each runs in its own
+        Docker sandbox, each with live cost and context telemetry, all under your hand. Stop
+        juggling terminals and start delegating in parallel.
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/ImIOImI/claude-fleet/releases/latest">Download Fleet</a>
+        <a class="btn btn-ghost" href="https://github.com/ImIOImI/claude-fleet">View on GitHub</a>
+      </div>
+      <p class="fine">Windows · macOS · Linux — free, runs entirely on your machine.</p>
+
+      <figure class="window" aria-label="The Fleet window">
+        <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="assets/img/top-strip-chips.png" width="2080" height="184"
+             alt="Fleet's top strip: three workspace chips — api-migrator active, schema-review working, docs-expert paused.">
+        <img src="assets/img/context-rail.png" width="1520" height="456" loading="lazy"
+             alt="A context rail above a terminal, filled to about 68% with a tick at the 80% compaction mark.">
+      </figure>
+    </section>
+
+    <!-- Problem -->
+    <section class="problem wrap">
+      <h2>One agent is easy. A team of them is a different problem.</h2>
+      <p>
+        Running a single coding agent in a terminal works great. Running three to six at once —
+        each on its own task, in its own sandbox — without losing track of what any of them is
+        doing or spending is where it falls apart. Fleet is the operator console for exactly that.
+      </p>
+    </section>
+
+    <!-- Features -->
+    <section class="features wrap" id="features" aria-labelledby="features-h">
+      <h2 id="features-h" class="section-h">What you get</h2>
+
+      <article class="feature feature-wide">
+        <div class="feature-copy">
+          <h3>Run a whole fleet at once</h3>
+          <p>Drive several agent sessions in a single window — one keyboard, one set of credentials. The top strip shows every workspace's live state and what it's doing right now.</p>
+          <p class="why">Delegate in parallel and supervise it all from one place.</p>
+        </div>
+        <img src="assets/img/top-strip-chips.png" width="2080" height="184" loading="lazy"
+             alt="Workspace chips showing one active, one working, one paused.">
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>Every agent fully sandboxed</h3>
+          <p>Each workspace runs in its own Docker container against a private folder, on the image you choose, under CPU and memory caps you set. Agents only see what you mount in.</p>
+          <p class="why">Let agents run at full tilt without stepping on each other — or on your machine.</p>
+        </div>
+        <img src="assets/img/workspace-card.png" width="960" height="468" loading="lazy"
+             alt="Workspace settings: private bind mount, shared folder, runner image, CPU and memory limits.">
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>Experts that never lose the thread</h3>
+          <p>An in-container broker owns every agent process, so sessions outlive any disconnect. Pause a workspace, quit the app, come back tomorrow, resume — with in-memory context intact.</p>
+          <p class="why">Build specialists that learn your codebase once and wake up ready to act.</p>
+        </div>
+        <img src="assets/img/chip-lifecycle-menu.png" width="840" height="600" loading="lazy"
+             alt="A paused workspace's menu offering Resume.">
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>See every token and tool call</h3>
+          <p>A live observability rail reads the agent's own transcript — never scraped from the screen. Per-session cost, a per-turn sparkline, full token breakdown, context bars, and recent tool calls with errors flagged.</p>
+          <p class="why">Know what each agent is doing and costing, in real time.</p>
+        </div>
+        <img class="tall" src="assets/img/observability-rail.png" width="680" height="1520" loading="lazy"
+             alt="Observability rail: plan-usage gauge, cost graph, token breakdown, context bars, recent tools.">
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>Stay inside your plan's budget</h3>
+          <p>A fleet-wide gauge tracks tokens spent across every workspace in the current rolling window, tinting amber then red as you near the ceiling.</p>
+          <p class="why">One honest number, so a runaway agent can't quietly burn the window for the rest.</p>
+        </div>
+        <img src="assets/img/plan-usage-tokens.png" width="960" height="564" loading="lazy"
+             alt="Plan-usage gauge at 23% remaining above a per-turn token sparkline.">
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>Orchestrate with the Committee</h3>
+          <p>Pick a manager workspace and grant it read, post, or pause rights over expert workspaces that opted in. The grant is the whole security model.</p>
+          <p class="why">Compose an architect, a reviewer, and an implementer into a team you can see and control.</p>
+        </div>
+        <img src="assets/img/committee-matrix.png" width="672" height="796" loading="lazy"
+             alt="Committee matrix: a manager's read, post, and pause grants over expert workspaces.">
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>Drop in anything</h3>
+          <p>Drag files, screenshots, web content, or text onto the window and it lands in the selected workspace, with the path on your clipboard for your next prompt.</p>
+          <p class="why">The window is the agent's inbox.</p>
+        </div>
+        <img src="assets/img/drag-drop.png" width="2000" height="1040" loading="lazy"
+             alt="Drop overlay: Drop to add to this workspace, api-migrator, /workspace/_dropped/.">
+      </article>
+    </section>
+
+    <!-- Agents -->
+    <section class="agents wrap" id="agents" aria-labelledby="agents-h">
+      <h2 id="agents-h" class="section-h">Works with your agent</h2>
+      <div class="agent-grid">
+        <div class="agent-card">
+          <h3><span class="pill pill-full">Full support</span> Claude Code</h3>
+          <p>Everything above, including live cost, token, and context telemetry, plan-usage tracking, session history with resume, and Committee orchestration.</p>
+        </div>
+        <div class="agent-card">
+          <h3><span class="pill">Runs in Fleet</span> Any terminal agent</h3>
+          <p>Codex, Gemini CLI, Aider, and other CLI agents run in the same sandboxed, pausable workspaces — with the fleet view, Docker isolation, and drag-and-drop.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Private + Loadouts -->
+    <section class="duo wrap">
+      <div class="panel">
+        <h2>Local-first &amp; private</h2>
+        <ul class="checks">
+          <li>Runs on your machine against your own Docker daemon.</li>
+          <li>Credentials live in your OS keychain and never touch disk in plaintext.</li>
+          <li>No remote orchestrator, no cloud, no telemetry.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>Loadouts</h2>
+        <p>Installable packs of skills, commands, rules, and config. Equip an agent with tools and knowledge in one click — applied automatically when it goes idle.</p>
+        <p><a href="https://github.com/ImIOImI/claude-fleet-loadouts">Browse loadouts →</a></p>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section class="download wrap" id="download" aria-labelledby="download-h">
+      <h2 id="download-h">Get started in a minute</h2>
+      <p>You'll need Docker (Docker Desktop or a native daemon) and an account or API key for your agent.</p>
+      <div class="os-grid">
+        <a class="os" data-os="win" href="https://github.com/ImIOImI/claude-fleet/releases/latest">
+          <strong>Windows</strong><span>Installer (.exe)</span>
+        </a>
+        <a class="os" data-os="mac" href="https://github.com/ImIOImI/claude-fleet/releases/latest">
+          <strong>macOS</strong><span>Disk image (.dmg)</span>
+        </a>
+        <a class="os" data-os="linux" href="https://github.com/ImIOImI/claude-fleet/releases/latest">
+          <strong>Linux</strong><span>AppImage</span>
+        </a>
+      </div>
+      <p class="fine">All builds are on the <a href="https://github.com/ImIOImI/claude-fleet/releases">GitHub releases page</a>.</p>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <span>Fleet · <a href="https://github.com/ImIOImI/claude-fleet">Source on GitHub</a></span>
+    <span>Not affiliated with any AI model provider.</span>
+  </footer>
+
+  <script>
+    // Progressive enhancement: highlight the download matching the visitor's OS.
+    (function () {
+      var ua = navigator.userAgent, os = /Windows/.test(ua) ? 'win' : /Mac/.test(ua) ? 'mac' : /Linux|X11/.test(ua) ? 'linux' : null;
+      if (!os) return;
+      var el = document.querySelector('.os[data-os="' + os + '"]');
+      if (el) el.classList.add('is-yours');
+    })();
+  </script>
+</body>
+</html>
