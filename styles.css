@@ -171,3 +171,42 @@ h1 { font-size: clamp(2.2rem, 5.6vw, 4rem); line-height: 1.08; letter-spacing: -
 /* Wide screenshots (e.g. the top strip) stack under their copy at every width. */
 .feature.feature-wide { grid-template-columns: 1fr; }
 .feature.feature-wide .feature-copy { order: 0; max-width: 62ch; }
+
+/* Run modes */
+.runmodes, .network { padding-block: 48px; }
+.section-lede { color: var(--ink-1); text-align: center; max-width: 60ch; margin: -24px auto 32px; }
+.mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.mode { padding: 28px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--bg-1); }
+.mode h3 { margin: 12px 0 8px; font-size: 1.25rem; }
+.mode p { color: var(--ink-1); margin: 0; }
+.mode-tag {
+  display: inline-block; font: 600 0.72rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+}
+
+/* Network */
+.net-layout {
+  display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center;
+  padding: 36px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--bg-1);
+}
+.net-copy h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 1.25rem; margin: 0 0 12px; }
+.net-copy .checks + h3 { margin-top: 28px; }
+.net-diagram { margin: 0; }
+.net-diagram svg { width: 100%; height: auto; display: block; }
+.net-diagram figcaption { color: var(--ink-2); font-size: 0.85rem; text-align: center; margin-top: 10px; }
+.net-diagram rect { stroke-width: 1.5; }
+.net-diagram text { font: 600 12px var(--sans); text-anchor: middle; fill: var(--ink); }
+.net-diagram .d-sub { font: 500 10px var(--mono); fill: var(--ink-2); }
+.net-diagram .d-left { text-anchor: start; }
+.d-ws rect { fill: var(--bg-2); stroke: var(--rule); }
+.d-gw rect { fill: var(--accent-soft); stroke: var(--accent); }
+.d-out rect { fill: var(--bg); stroke: var(--rule); }
+.d-lines path { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.d-arrowhead { fill: var(--ink-2); }
+.d-mtls { stroke: var(--accent); stroke-width: 2.5; fill: none; }
+.net-diagram .d-label { font: 700 9px var(--mono); fill: var(--accent); }
+.d-block { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 3 4; }
+
+@media (max-width: 820px) {
+  .net-layout { grid-template-columns: 1fr; padding: 24px; }
+}

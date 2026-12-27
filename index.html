@@ -27,6 +27,8 @@
     </a>
     <nav aria-label="Primary">
       <a href="#features">Features</a>
+      <a href="#run-anywhere">Run anywhere</a>
+      <a href="#network">Network</a>
       <a href="#agents">Agents</a>
       <a href="#download">Download</a>
       <a href="https://github.com/ImIOImI/claude-fleet">GitHub</a>
@@ -141,6 +143,77 @@
         <img src="assets/img/drag-drop.png" width="2000" height="1040" loading="lazy"
              alt="Drop overlay: Drop to add to this workspace, api-migrator, /workspace/_dropped/.">
       </article>
+    </section>
+
+    <!-- Run anywhere -->
+    <section class="runmodes wrap" id="run-anywhere" aria-labelledby="run-h">
+      <h2 id="run-h" class="section-h">Run it where the work lives</h2>
+      <p class="section-lede">Every workspace picks its own backend, so one fleet can mix all three, side by side in the same window.</p>
+      <div class="mode-grid">
+        <div class="mode">
+          <span class="mode-tag">Local</span>
+          <h3>On your machine</h3>
+          <p>The agent runs as a host process in a folder you choose: natively, under WSL, or through your own launcher command. No Docker required, so it's the fastest way to start.</p>
+        </div>
+        <div class="mode">
+          <span class="mode-tag">Container</span>
+          <h3>In a sandbox</h3>
+          <p>Each workspace gets its own Docker container, private folder, CPU and memory caps, and its own network. Pause it, quit the app, and resume tomorrow with every session intact.</p>
+        </div>
+        <div class="mode">
+          <span class="mode-tag">Remote</span>
+          <h3>On a server</h3>
+          <p>Connect to a workspace hosted on a server or Kubernetes cluster by its URL. Sessions keep working while your laptop sleeps, and they show up in the same fleet view as your local ones.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Network -->
+    <section class="network wrap" id="network" aria-labelledby="net-h">
+      <h2 id="net-h" class="section-h">A private network for every workspace</h2>
+      <div class="net-layout">
+        <div class="net-copy">
+          <h3>Isolated by default</h3>
+          <ul class="checks">
+            <li>Each container workspace lives on its own private network, with its own subnet, so workspaces can't reach each other.</li>
+            <li>The in-app browser and port previews connect from inside the workspace and are policy-checked there. They can reach the internet and the workspace's own services, but never your computer or another workspace.</li>
+          </ul>
+          <h3>Envoy gateway &amp; local mTLS <span class="pill">Coming soon</span></h3>
+          <ul class="checks">
+            <li>One app-managed Envoy gateway becomes the only way in or out. Workspaces sit on internal-only networks.</li>
+            <li>Per-workspace egress policy: allow, ask, or deny the internet, your computer, and your local network. Grant access on demand from a popup, and change it without restarting anything.</li>
+            <li>Mutual TLS on every internal hop between the gateway, the desktop, and plugins, using a CA the app creates on your machine. Plaintext never crosses a network between Fleet components.</li>
+            <li>A workspace is identified by the network its traffic arrives on, so there's no token inside it to steal.</li>
+          </ul>
+        </div>
+        <figure class="net-diagram" aria-label="Diagram: workspaces on private networks reach the internet and your computer only through the Envoy gateway, with mTLS between the gateway and the desktop.">
+          <svg viewBox="0 0 360 300" role="img" aria-hidden="true">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker>
+            </defs>
+            <g class="d-ws">
+              <rect x="10" y="20" width="120" height="56" rx="10"/><text x="70" y="44">api-migrator</text><text x="70" y="62" class="d-sub">ws-1 network</text>
+              <rect x="10" y="122" width="120" height="56" rx="10"/><text x="70" y="146">schema-review</text><text x="70" y="164" class="d-sub">ws-2 network</text>
+              <rect x="10" y="224" width="120" height="56" rx="10"/><text x="70" y="248">docs-expert</text><text x="70" y="266" class="d-sub">ws-3 network</text>
+            </g>
+            <g class="d-gw"><rect x="170" y="100" width="76" height="100" rx="12"/><text x="208" y="146">Envoy</text><text x="208" y="164" class="d-sub">gateway</text></g>
+            <g class="d-out">
+              <rect x="272" y="30" width="80" height="44" rx="10"/><text x="312" y="57">Internet</text>
+              <rect x="272" y="128" width="80" height="44" rx="10"/><text x="312" y="155">Desktop</text>
+              <rect x="272" y="226" width="80" height="44" rx="10"/><text x="312" y="253">Your LAN</text>
+            </g>
+            <g class="d-lines" marker-end="url(#arr)">
+              <path d="M130,48 C150,48 150,130 168,130"/><path d="M130,150 L168,150"/><path d="M130,252 C150,252 150,170 168,170"/>
+              <path d="M246,120 C258,120 258,52 270,52"/><path d="M246,180 C258,180 258,248 270,248"/>
+            </g>
+            <path class="d-mtls" d="M246,150 L270,150" marker-end="url(#arr)"/>
+            <text x="258" y="142" class="d-label">mTLS</text>
+            <line x1="70" y1="84" x2="70" y2="114" class="d-block"/><line x1="70" y1="186" x2="70" y2="216" class="d-block"/>
+            <text x="92" y="103" class="d-sub d-left">isolated</text>
+          </svg>
+          <figcaption>Planned gateway design: every connection out of a workspace goes through Envoy, and the gateway talks to the desktop over mTLS.</figcaption>
+        </figure>
+      </div>
     </section>
 
     <!-- Agents -->
