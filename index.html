@@ -29,6 +29,8 @@
       <a href="#features">Features</a>
       <a href="#run-anywhere">Run anywhere</a>
       <a href="#network">Network</a>
+      <a href="#credentials">Credentials</a>
+      <a href="#memory">Memory</a>
       <a href="#agents">Agents</a>
       <a href="#download">Download</a>
       <a href="https://github.com/ImIOImI/claude-fleet">GitHub</a>
@@ -213,6 +215,74 @@
           </svg>
           <figcaption>Every connection out of a workspace goes through Envoy, and the gateway talks to the desktop over mTLS.</figcaption>
         </figure>
+      </div>
+    </section>
+
+    <!-- Credentials -->
+    <section class="creds wrap" id="credentials" aria-labelledby="cred-h">
+      <h2 id="cred-h" class="section-h">Short-lived credentials, never stored in the workspace</h2>
+      <p class="section-lede">Agents get just enough access, for just long enough. No long-lived keys sit in a container, waiting to leak.</p>
+      <div class="mode-grid cred-grid">
+        <article class="mode">
+          <span class="mode-tag">GitHub</span>
+          <h3>A fresh token for every git call</h3>
+          <ul class="checks">
+            <li>Each <code>git</code> and <code>gh</code> call gets its own short-lived token, scoped to the one repository it touches.</li>
+            <li>Tokens come from your own GitHub sign-in, so every push and PR is attributed to you, with no shared bot account.</li>
+            <li>Per-workspace access rules: specific repos or wildcards, public and private, read or write, with optional expiry.</li>
+            <li>An agent that needs another repo asks for it, and you approve or deny it in a popup.</li>
+            <li>Tokens are never printed where an agent could capture them, and any still outstanding are revoked.</li>
+          </ul>
+        </article>
+        <article class="mode">
+          <span class="mode-tag">AWS</span>
+          <h3>Assume roles, not keys</h3>
+          <ul class="checks">
+            <li>Sign in once with IAM Identity Center. Workspaces never see your base credentials.</li>
+            <li>Keep a catalog of IAM roles, each with its account, region, and session length (15 to 60 minutes).</li>
+            <li>Assign roles to a workspace and they show up as standard AWS profiles. The first is the default, and the rest are available with <code>--profile</code>.</li>
+            <li>Credentials are issued on demand through the AWS SDK's own <code>credential_process</code> and expire on their own. The AWS CLI, SDKs, and Terraform all just work.</li>
+            <li>Add, remove, or reorder a workspace's roles and running sessions pick up the change without a restart.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Memory -->
+    <section class="memory wrap" id="memory" aria-labelledby="mem-h">
+      <h2 id="mem-h" class="section-h">A fleet that remembers</h2>
+      <p class="section-lede">Every session feeds a local knowledge base that your agents can search, so the next session starts from what the last one learned.</p>
+
+      <ol class="pipeline" aria-hidden="true">
+        <li>Transcripts</li><li>Database</li><li>Vectors</li><li>Summaries</li><li>Knowledge</li><li>Automations</li>
+      </ol>
+
+      <div class="mem-grid">
+        <article class="mem">
+          <span class="mode-tag">Transcript DB</span>
+          <h3>Every session, on the record</h3>
+          <p>Every event an agent writes is stored in a local database: SQLite by default, or Postgres. A durable mirror keeps the full transcript even after the agent compacts its context. It's kept outside every container, so no workspace can read it off disk. Search your whole history and resume any session in any workspace.</p>
+        </article>
+        <article class="mem">
+          <span class="mode-tag">Vector DB</span>
+          <h3>Search by meaning</h3>
+          <p>Turns, summaries, and knowledge are embedded on your machine by a small local model (bge-small) running in a sandboxed sidecar, and stored as vectors alongside the transcripts. Agents search across the fleet's history by meaning, not just keywords, and nothing is sent to a third party for indexing.</p>
+        </article>
+        <article class="mem">
+          <span class="mode-tag">Knowledge</span>
+          <h3>Knowledge that writes itself</h3>
+          <p>Background forks of your live sessions pull out the durable parts (decisions, root causes, gotchas, dead ends and why) and record each as a short claim with links to its source. They run as a session's context fills up, or when another agent searches its history. Before re-investigating anything, an agent checks what the fleet already knows.</p>
+        </article>
+        <article class="mem">
+          <span class="mode-tag">Summaries</span>
+          <h3>Rolling session summaries</h3>
+          <p>As a session runs, Fleet writes a running series of chapter summaries with tags, each picking up where the last left off, and gives the session a readable title. Skim what a long session did in seconds. Summaries are indexed too, so search finds the right chapter.</p>
+        </article>
+        <article class="mem mem-wide">
+          <span class="mode-tag">Automations</span>
+          <h3>Put the fleet on a schedule</h3>
+          <p>Define automations in YAML. They can fire on a cron schedule, on demand, or on events such as a session going idle, a workspace starting, or a new todo. Steps send prompts to a live or fresh session, or run scripts in a container or on your computer. An agent can choose when its automation runs next, results land in your inbox, and a failed run sends you a notification. Agents can even draft new automations for you to approve.</p>
+        </article>
       </div>
     </section>
 
