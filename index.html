@@ -178,9 +178,9 @@
             <li>Each container workspace lives on its own private network, with its own subnet, so workspaces can't reach each other.</li>
             <li>The in-app browser and port previews connect from inside the workspace and are policy-checked there. They can reach the internet and the workspace's own services, but never your computer or another workspace.</li>
           </ul>
-          <h3>Envoy gateway &amp; local mTLS <span class="pill">Coming soon</span></h3>
+          <h3>Envoy gateway &amp; local mTLS</h3>
           <ul class="checks">
-            <li>One app-managed Envoy gateway becomes the only way in or out. Workspaces sit on internal-only networks.</li>
+            <li>One app-managed Envoy gateway is the only way in or out. Workspaces sit on internal-only networks.</li>
             <li>Per-workspace egress policy: allow, ask, or deny the internet, your computer, and your local network. Grant access on demand from a popup, and change it without restarting anything.</li>
             <li>Mutual TLS on every internal hop between the gateway, the desktop, and plugins, using a CA the app creates on your machine. Plaintext never crosses a network between Fleet components.</li>
             <li>A workspace is identified by the network its traffic arrives on, so there's no token inside it to steal.</li>
@@ -211,7 +211,7 @@
             <line x1="70" y1="84" x2="70" y2="114" class="d-block"/><line x1="70" y1="186" x2="70" y2="216" class="d-block"/>
             <text x="92" y="103" class="d-sub d-left">isolated</text>
           </svg>
-          <figcaption>Planned gateway design: every connection out of a workspace goes through Envoy, and the gateway talks to the desktop over mTLS.</figcaption>
+          <figcaption>Every connection out of a workspace goes through Envoy, and the gateway talks to the desktop over mTLS.</figcaption>
         </figure>
       </div>
     </section>
