@@ -27,10 +27,10 @@
     </a>
     <nav aria-label="Primary">
       <a href="#features">Features</a>
-      <a href="#run-anywhere">Run anywhere</a>
+      <a href="#memory">Memory</a>
       <a href="#network">Network</a>
       <a href="#credentials">Credentials</a>
-      <a href="#memory">Memory</a>
+      <a href="#run-anywhere">Run anywhere</a>
       <a href="#agents">Agents</a>
       <a href="#download">Download</a>
       <a href="https://github.com/ImIOImI/claude-fleet">GitHub</a>
@@ -72,7 +72,7 @@
       </p>
     </section>
 
-    <!-- Features -->
+    <!-- Features: most valuable first -->
     <section class="features wrap" id="features" aria-labelledby="features-h">
       <h2 id="features-h" class="section-h">What you get</h2>
 
@@ -89,21 +89,11 @@
       <article class="feature">
         <div class="feature-copy">
           <h3>Every agent fully sandboxed</h3>
-          <p>Each workspace runs in its own Docker container against a private folder, on the image you choose, under CPU and memory caps you set. Agents only see what you mount in.</p>
+          <p>Each workspace runs in its own Docker container against a private folder, on the image you choose, under CPU and memory caps you set, on a private network behind Fleet's gateway. Agents only see what you mount in and reach only what you allow.</p>
           <p class="why">Let agents run at full tilt without stepping on each other — or on your machine.</p>
         </div>
         <img src="assets/img/workspace-card.png" width="960" height="468" loading="lazy"
              alt="Workspace settings: private bind mount, shared folder, runner image, CPU and memory limits.">
-      </article>
-
-      <article class="feature">
-        <div class="feature-copy">
-          <h3>Experts that never lose the thread</h3>
-          <p>An in-container broker owns every agent process, so sessions outlive any disconnect. Pause a workspace, quit the app, come back tomorrow, resume — with in-memory context intact.</p>
-          <p class="why">Build specialists that learn your codebase once and wake up ready to act.</p>
-        </div>
-        <img src="assets/img/chip-lifecycle-menu.png" width="840" height="600" loading="lazy"
-             alt="A paused workspace's menu offering Resume.">
       </article>
 
       <article class="feature">
@@ -118,12 +108,12 @@
 
       <article class="feature">
         <div class="feature-copy">
-          <h3>Stay inside your plan's budget</h3>
-          <p>A fleet-wide gauge tracks tokens spent across every workspace in the current rolling window, tinting amber then red as you near the ceiling.</p>
-          <p class="why">One honest number, so a runaway agent can't quietly burn the window for the rest.</p>
+          <h3>Experts that never lose the thread</h3>
+          <p>An in-container broker owns every agent process, so sessions outlive any disconnect. Pause a workspace, quit the app, come back tomorrow, resume — with in-memory context intact.</p>
+          <p class="why">Build specialists that learn your codebase once and wake up ready to act.</p>
         </div>
-        <img src="assets/img/plan-usage-tokens.png" width="960" height="564" loading="lazy"
-             alt="Plan-usage gauge at 23% remaining above a per-turn token sparkline.">
+        <img src="assets/img/chip-lifecycle-menu.png" width="840" height="600" loading="lazy"
+             alt="A paused workspace's menu offering Resume.">
       </article>
 
       <article class="feature">
@@ -138,6 +128,16 @@
 
       <article class="feature">
         <div class="feature-copy">
+          <h3>Stay inside your plan's budget</h3>
+          <p>A fleet-wide gauge tracks tokens spent across every workspace in the current rolling window, tinting amber then red as you near the ceiling.</p>
+          <p class="why">One honest number, so a runaway agent can't quietly burn the window for the rest.</p>
+        </div>
+        <img src="assets/img/plan-usage-tokens.png" width="960" height="564" loading="lazy"
+             alt="Plan-usage gauge at 23% remaining above a per-turn token sparkline.">
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
           <h3>Drop in anything</h3>
           <p>Drag files, screenshots, web content, or text onto the window and it lands in the selected workspace, with the path on your clipboard for your next prompt.</p>
           <p class="why">The window is the agent's inbox.</p>
@@ -147,74 +147,210 @@
       </article>
     </section>
 
-    <!-- Run anywhere -->
-    <section class="runmodes wrap" id="run-anywhere" aria-labelledby="run-h">
-      <h2 id="run-h" class="section-h">Run it where the work lives</h2>
-      <p class="section-lede">Every workspace picks its own backend, so one fleet can mix all three, side by side in the same window.</p>
-      <div class="mode-grid">
-        <div class="mode">
-          <span class="mode-tag">Local</span>
-          <h3>On your machine</h3>
-          <p>The agent runs as a host process in a folder you choose: natively, under WSL, or through your own launcher command. No Docker required, so it's the fastest way to start.</p>
-        </div>
-        <div class="mode">
-          <span class="mode-tag">Container</span>
-          <h3>In a sandbox</h3>
-          <p>Each workspace gets its own Docker container, private folder, CPU and memory caps, and its own network. Pause it, quit the app, and resume tomorrow with every session intact.</p>
-        </div>
-        <div class="mode">
-          <span class="mode-tag">Remote</span>
-          <h3>On a server</h3>
-          <p>Connect to a workspace hosted on a server or Kubernetes cluster by its URL. Sessions keep working while your laptop sleeps, and they show up in the same fleet view as your local ones.</p>
-        </div>
+    <!-- Memory -->
+    <section class="memory wrap" id="memory" aria-labelledby="mem-h">
+      <h2 id="mem-h" class="section-h">A fleet that remembers — and works while you're away</h2>
+      <p class="section-lede">Every session feeds a local knowledge base your agents can search, and automations put that fleet to work on a schedule.</p>
+
+      <ol class="pipeline" aria-hidden="true">
+        <li>Transcripts</li><li>Database</li><li>Vectors</li><li>Summaries</li><li>Knowledge</li><li>Automations</li>
+      </ol>
+
+      <div class="card-grid">
+        <article class="card card-wide">
+          <figure class="shot"><img src="assets/img/automations.png" width="840" height="570" loading="lazy"
+            alt="Inbox Automations tab: three scheduled automations with next run times, and the detail of dependency-audit with its cron trigger and prompt step."></figure>
+          <div class="card-body">
+            <span class="tag">Automations</span>
+            <h3>Put the fleet on a schedule</h3>
+            <p>Define automations in YAML. They fire on a cron schedule, on demand, or on events such as a session going idle, a workspace starting, or a new todo. Steps send prompts to a live or fresh session, or run scripts in a container or on your computer. An agent can choose when its automation runs next, results land in your inbox, and a failed run sends you a notification. Agents can even draft new automations for you to approve.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <figure class="term" aria-label="Example: an agent searching and recording fleet knowledge">
+            <pre><span class="t-dot">●</span> <span class="t-tool">search_claims</span>("gateway TLS certificates")
+<span class="t-dim">  └</span> 2 claims
+    <span class="t-tag">gotcha</span>   Windows proxy client certs rotate on
+             every start; pin by fingerprint.
+             <span class="t-dim">Claude Fleet · Dec 26 · #714</span>
+    <span class="t-tag">decision</span> HTTPS interception stays narrow:
+             separate CA, claimed hosts only.
+             <span class="t-dim">Claude Fleet · Dec 27</span>
+<span class="t-dot">●</span> <span class="t-tool">record_claim</span>(kind: "root-cause", …)
+<span class="t-dim">  └</span> saved · visible to the fleet</pre>
+            <figcaption>What the agent sees</figcaption>
+          </figure>
+          <div class="card-body">
+            <span class="tag">Knowledge</span>
+            <h3>Knowledge that writes itself</h3>
+            <p>Background forks of your live sessions pull out the durable parts — decisions, root causes, gotchas, dead ends and why — and record each as a short claim linked to its source. Before re-investigating anything, an agent checks what the fleet already knows.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <figure class="term" aria-label="Example: a semantic transcript search">
+            <pre><span class="t-dot">●</span> <span class="t-tool">search_transcripts</span>(
+    "how did we decide retries back off?")
+<span class="t-dim">  └</span> <span class="t-hit">api-migrator</span> · Retry policy for billing
+      …exponential backoff, capped at 30 s,
+      jittered, five attempts…
+    <span class="t-hit">schema-review</span> · Outage follow-ups
+      …agreed the client should give up
+      after the fifth try and alert…</pre>
+            <figcaption>What the agent sees</figcaption>
+          </figure>
+          <div class="card-body">
+            <span class="tag">Vector search</span>
+            <h3>Search by meaning</h3>
+            <p>Turns, summaries, and knowledge are embedded on your machine by a small local model (bge-small) in a sandboxed sidecar and stored as vectors beside the transcripts. Agents search the whole fleet's history by meaning, not just keywords — and nothing is sent to a third party.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <figure class="term" aria-label="Example: chapter summaries of a long session">
+            <pre><span class="t-tool">Migrate billing to the v2 API</span>
+<span class="t-dim">ch 1 · 09:12</span>  Mapped v1 endpoints to v2;
+              three fields were removed.
+              <span class="t-tag">#billing</span> <span class="t-tag">#api</span>
+<span class="t-dim">ch 2 · 10:40</span>  Rewrote the client and retries;
+              tests green except webhooks.
+              <span class="t-tag">#tests</span>
+<span class="t-dim">ch 3 · 11:55</span>  Fixed the webhook signature
+              change and opened the PR.
+              <span class="t-tag">#pr</span></pre>
+            <figcaption>A session's rolling summary</figcaption>
+          </figure>
+          <div class="card-body">
+            <span class="tag">Summaries</span>
+            <h3>Rolling session summaries</h3>
+            <p>As a session runs, Fleet writes chapter summaries with tags, each picking up where the last left off, and gives the session a readable title. Skim what a long session did in seconds; search finds the right chapter.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <figure class="term" aria-label="Example: an agent querying session history">
+            <pre><span class="t-dot">●</span> <span class="t-tool">query</span>("SELECT workspace, count(*) …
+         FROM sessions GROUP BY 1")
+<span class="t-dim">  └</span> workspace        sessions   cost
+    api-migrator           14   $38.20
+    schema-review           9   $12.75
+    docs-expert             6    $4.10</pre>
+            <figcaption>Read-only SQL over your history</figcaption>
+          </figure>
+          <div class="card-body">
+            <span class="tag">Transcript DB</span>
+            <h3>Every session, on the record</h3>
+            <p>Every event an agent writes lands in a local database — SQLite by default, or Postgres. A durable mirror keeps the full transcript after the agent compacts its context, outside every container. Resume any session in any workspace, or let agents query their own history.</p>
+          </div>
+        </article>
       </div>
     </section>
 
     <!-- Network -->
     <section class="network wrap" id="network" aria-labelledby="net-h">
       <h2 id="net-h" class="section-h">A private network for every workspace</h2>
-      <div class="net-layout">
-        <div class="net-copy">
-          <h3>Isolated by default</h3>
-          <ul class="checks">
-            <li>Each container workspace lives on its own private network, with its own subnet, so workspaces can't reach each other.</li>
-            <li>The in-app browser and port previews connect from inside the workspace and are policy-checked there. They can reach the internet and the workspace's own services, but never your computer or another workspace.</li>
-          </ul>
-          <h3>Envoy gateway &amp; local mTLS</h3>
-          <ul class="checks">
-            <li>One app-managed Envoy gateway is the only way in or out. Workspaces sit on internal-only networks.</li>
-            <li>Per-workspace egress policy: allow, ask, or deny the internet, your computer, and your local network. Grant access on demand from a popup, and change it without restarting anything.</li>
-            <li>Mutual TLS on every internal hop between the gateway, the desktop, and plugins, using a CA the app creates on your machine. Plaintext never crosses a network between Fleet components.</li>
-            <li>A workspace is identified by the network its traffic arrives on, so there's no token inside it to steal.</li>
-          </ul>
-        </div>
-        <figure class="net-diagram" aria-label="Diagram: workspaces on private networks reach the internet and your computer only through the Envoy gateway, with mTLS between the gateway and the desktop.">
-          <svg viewBox="0 0 360 300" role="img" aria-hidden="true">
-            <defs>
-              <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker>
-            </defs>
-            <g class="d-ws">
-              <rect x="10" y="20" width="120" height="56" rx="10"/><text x="70" y="44">api-migrator</text><text x="70" y="62" class="d-sub">ws-1 network</text>
-              <rect x="10" y="122" width="120" height="56" rx="10"/><text x="70" y="146">schema-review</text><text x="70" y="164" class="d-sub">ws-2 network</text>
-              <rect x="10" y="224" width="120" height="56" rx="10"/><text x="70" y="248">docs-expert</text><text x="70" y="266" class="d-sub">ws-3 network</text>
-            </g>
-            <g class="d-gw"><rect x="170" y="100" width="76" height="100" rx="12"/><text x="208" y="146">Envoy</text><text x="208" y="164" class="d-sub">gateway</text></g>
-            <g class="d-out">
-              <rect x="272" y="30" width="80" height="44" rx="10"/><text x="312" y="57">Internet</text>
-              <rect x="272" y="128" width="80" height="44" rx="10"/><text x="312" y="155">Desktop</text>
-              <rect x="272" y="226" width="80" height="44" rx="10"/><text x="312" y="253">Your LAN</text>
-            </g>
-            <g class="d-lines" marker-end="url(#arr)">
-              <path d="M130,48 C150,48 150,130 168,130"/><path d="M130,150 L168,150"/><path d="M130,252 C150,252 150,170 168,170"/>
-              <path d="M246,120 C258,120 258,52 270,52"/><path d="M246,180 C258,180 258,248 270,248"/>
-            </g>
-            <path class="d-mtls" d="M246,150 L270,150" marker-end="url(#arr)"/>
-            <text x="258" y="142" class="d-label">mTLS</text>
-            <line x1="70" y1="84" x2="70" y2="114" class="d-block"/><line x1="70" y1="186" x2="70" y2="216" class="d-block"/>
-            <text x="92" y="103" class="d-sub d-left">isolated</text>
-          </svg>
-          <figcaption>Every connection out of a workspace goes through Envoy, and the gateway talks to the desktop over mTLS.</figcaption>
-        </figure>
+      <p class="section-lede">Every container workspace sits on an internal-only network. One app-managed Envoy gateway is the only way in or out, and every hop between Fleet's components is mutual TLS.</p>
+
+      <figure class="net-map">
+        <svg viewBox="0 0 760 420" role="img" aria-labelledby="netmap-t netmap-d">
+          <title id="netmap-t">How Fleet's workspace network is built</title>
+          <desc id="netmap-d">Each workspace and the containers it launches sit on their own internal Docker networks. A shim in the workspace connects to the cf-gateway container over an mTLS link. The gateway, made of Envoy and the gatekeeper policy engine, is the only container on the egress network. It applies each workspace's policy to the internet and to your computer and local network, and talks to the Fleet desktop app over its control API, which raises access requests. Workspaces cannot reach each other, and launched containers cannot reach the workspace.</desc>
+          <defs>
+            <marker id="nm-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="nm-head"/></marker>
+            <marker id="nm-arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="nm-head-a"/></marker>
+          </defs>
+
+          <!-- Workspace A -->
+          <rect class="nm-net" x="10" y="14" width="250" height="118" rx="12"/>
+          <text class="nm-netlabel" x="22" y="32">ws-api · internal network</text>
+          <rect class="nm-box" x="22" y="42" width="226" height="78" rx="9"/>
+          <text class="nm-t" x="36" y="64">api-service</text>
+          <text class="nm-s" x="36" y="80">agent · broker · tools</text>
+          <rect class="nm-shim" x="36" y="88" width="98" height="22" rx="6"/>
+          <text class="nm-s nm-c" x="85" y="103">fleet-shim</text>
+
+          <!-- Launched containers A -->
+          <rect class="nm-net nm-dash" x="10" y="144" width="250" height="62" rx="12"/>
+          <text class="nm-netlabel" x="22" y="162">back-api · containers it launches</text>
+          <rect class="nm-box" x="22" y="170" width="100" height="26" rx="6"/><text class="nm-s nm-c" x="72" y="187">postgres</text>
+          <rect class="nm-box" x="132" y="170" width="100" height="26" rx="6"/><text class="nm-s nm-c" x="182" y="187">redis</text>
+
+          <!-- Workspace B -->
+          <rect class="nm-net" x="10" y="250" width="250" height="118" rx="12"/>
+          <text class="nm-netlabel" x="22" y="268">ws-docs · internal network</text>
+          <rect class="nm-box" x="22" y="278" width="226" height="78" rx="9"/>
+          <text class="nm-t" x="36" y="300">docs-expert</text>
+          <text class="nm-s" x="36" y="316">agent · broker · tools</text>
+          <rect class="nm-shim" x="36" y="324" width="98" height="22" rx="6"/>
+          <text class="nm-s nm-c" x="85" y="339">fleet-shim</text>
+
+          <!-- Blocked paths -->
+          <text class="nm-x" x="22" y="232">✕ no route between workspaces</text>
+          <line class="nm-block" x1="238" y1="208" x2="238" y2="248"/>
+
+          <!-- Gateway -->
+          <rect class="nm-gw" x="330" y="120" width="150" height="160" rx="14"/>
+          <text class="nm-t nm-c" x="405" y="146">cf-gateway</text>
+          <rect class="nm-in" x="346" y="158" width="118" height="32" rx="7"/>
+          <text class="nm-s nm-c" x="405" y="178">Envoy</text>
+          <rect class="nm-in" x="346" y="198" width="118" height="44" rx="7"/>
+          <text class="nm-s nm-c" x="405" y="216">gatekeeper</text>
+          <text class="nm-s nm-c" x="405" y="232">policy · DNS · asks</text>
+          <text class="nm-s nm-c" x="405" y="266">only container on egress</text>
+
+          <!-- Links into the gateway -->
+          <path class="nm-mtls" d="M134,99 C230,99 250,170 328,172" marker-end="url(#nm-arr-a)"/>
+          <text class="nm-l" x="268" y="134">mTLS link</text>
+          <path class="nm-mtls" d="M134,335 C230,335 250,236 328,230" marker-end="url(#nm-arr-a)"/>
+          <text class="nm-l" x="268" y="300">mTLS link</text>
+          <path class="nm-line" d="M232,183 C280,183 290,200 328,202" marker-end="url(#nm-arr)"/>
+
+          <!-- Destinations -->
+          <rect class="nm-dst" x="560" y="40" width="190" height="62" rx="10"/>
+          <text class="nm-t" x="574" y="64">Internet</text>
+          <text class="nm-s" x="574" y="82">Allow · Ask · Deny · Require TLS</text>
+          <rect class="nm-dst" x="560" y="170" width="190" height="62" rx="10"/>
+          <text class="nm-t" x="574" y="194">Your computer &amp; LAN</text>
+          <text class="nm-s" x="574" y="212">Ask · Deny</text>
+          <rect class="nm-app" x="560" y="300" width="190" height="80" rx="10"/>
+          <text class="nm-t" x="574" y="324">Fleet desktop app</text>
+          <text class="nm-s" x="574" y="342">policy · grants · audit</text>
+          <text class="nm-s" x="574" y="358">access-request popups</text>
+
+          <path class="nm-line" d="M482,150 C520,150 525,72 558,72" marker-end="url(#nm-arr)"/>
+          <text class="nm-l" x="452" y="104">fleet-egress</text>
+          <path class="nm-line" d="M482,200 L558,200" marker-end="url(#nm-arr)"/>
+          <path class="nm-mtls" d="M482,252 C520,252 525,340 558,340" marker-start="url(#nm-arr-a)" marker-end="url(#nm-arr-a)"/>
+          <text class="nm-l" x="572" y="292">control API · mTLS</text>
+        </svg>
+        <figcaption>Workspaces and the containers they launch live on separate internal networks; the gateway joins each one and applies that workspace's policy.</figcaption>
+      </figure>
+
+      <div class="card-grid">
+        <article class="card">
+          <figure class="shot"><img src="assets/img/network-request.png" width="476" height="444" loading="lazy"
+            alt="Network access request popup: workspace api-service wants files.pythonhosted.org:443, with the agent's reason, allow-for durations from 15 minutes to forever, and scope choices from this host to the PyPI host group to the whole internet."></figure>
+          <div class="card-body">
+            <span class="tag">On demand</span>
+            <h3>Ask, then allow — for as long as you choose</h3>
+            <p>When a workspace reaches somewhere its policy says to ask about, the connection waits while Fleet shows you who wants what and why. Allow it for 15 minutes or forever, for one host, a known host group, or the whole internet. Grants apply live, with no restart.</p>
+          </div>
+        </article>
+        <article class="card">
+          <figure class="shot"><img src="assets/img/network-policy.png" width="718" height="210" loading="lazy"
+            alt="Network access settings: separate Internet, local network, and unencrypted-traffic policies for the workspace and for containers it launches, plain-HTTP exemptions, and filtered or direct mode."></figure>
+          <div class="card-body">
+            <span class="tag">Policy</span>
+            <h3>Separate rules for the workspace and what it launches</h3>
+            <ul class="checks">
+              <li>Internet: allow, ask, or deny. Your computer and local network: ask or deny.</li>
+              <li>Require TLS refuses plain <code>http://</code> and non-TLS tunnels, with per-host exemptions.</li>
+              <li>Launched containers never reach the workspace; the workspace reaches their services by name.</li>
+              <li>Each workspace's link to the gateway uses its own client certificate from a CA the app creates on your machine, and the workspace is identified by the network its traffic arrives on — no token inside to steal.</li>
+            </ul>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -222,99 +358,133 @@
     <section class="creds wrap" id="credentials" aria-labelledby="cred-h">
       <h2 id="cred-h" class="section-h">Short-lived credentials, never stored in the workspace</h2>
       <p class="section-lede">Agents get just enough access, for just long enough. No long-lived keys sit in a container, waiting to leak.</p>
-      <div class="mode-grid cred-grid">
-        <article class="mode">
-          <span class="mode-tag">GitHub</span>
-          <h3>A fresh token for every git call</h3>
-          <ul class="checks">
-            <li>Each <code>git</code> and <code>gh</code> call gets its own short-lived token, scoped to the one repository it touches.</li>
-            <li>Tokens come from your own GitHub sign-in, so every push and PR is attributed to you, with no shared bot account.</li>
-            <li>Per-workspace access rules: specific repos or wildcards, public and private, read or write, with optional expiry.</li>
-            <li>An agent that needs another repo asks for it, and you approve or deny it in a popup.</li>
-            <li>Tokens are never printed where an agent could capture them, and any still outstanding are revoked.</li>
-          </ul>
+      <div class="card-grid">
+        <article class="card">
+          <figure class="shot"><img src="assets/img/github-rules.png" width="718" height="361" loading="lazy"
+            alt="GitHub access rules for a workspace: acme/api at Write + PRs, acme/web-* at Write, acme/* at Read, with public and private toggles, and Ask me selected for repos no rule covers."></figure>
+          <div class="card-body">
+            <span class="tag">GitHub</span>
+            <h3>A fresh token for every git call</h3>
+            <ul class="checks">
+              <li>Each <code>git</code> and <code>gh</code> call gets its own short-lived token, scoped to the one repository it touches.</li>
+              <li>Tokens come from your own GitHub sign-in, so every push and PR is attributed to you — no shared bot account.</li>
+              <li>Per-workspace rules: repos or wildcards, public and private, from read up to write, PRs and CI, with optional expiry.</li>
+              <li>An agent that needs another repo asks for it; you approve or deny in a popup.</li>
+            </ul>
+          </div>
         </article>
-        <article class="mode">
-          <span class="mode-tag">AWS</span>
-          <h3>Assume roles, not keys</h3>
-          <ul class="checks">
-            <li>Sign in once with IAM Identity Center. Workspaces never see your base credentials.</li>
-            <li>Keep a catalog of IAM roles, each with its account, region, and session length (15 to 60 minutes).</li>
-            <li>Assign roles to a workspace and they show up as standard AWS profiles. The first is the default, and the rest are available with <code>--profile</code>.</li>
-            <li>Credentials are issued on demand through the AWS SDK's own <code>credential_process</code> and expire on their own. The AWS CLI, SDKs, and Terraform all just work.</li>
-            <li>Add, remove, or reorder a workspace's roles and running sessions pick up the change without a restart.</li>
-          </ul>
+        <article class="card">
+          <figure class="shot"><img src="assets/img/aws-catalog.png" width="800" height="276" loading="lazy"
+            alt="AWS roles catalog: dev-readonly, staging-deploy and prod-observer with their role ARNs, regions, and session lengths of 1 hour, 30 minutes and 15 minutes."></figure>
+          <div class="card-body">
+            <span class="tag">AWS</span>
+            <h3>Assume roles, not keys</h3>
+            <ul class="checks">
+              <li>Sign in once with IAM Identity Center. Workspaces never see your base credentials.</li>
+              <li>Keep a catalog of IAM roles, each with its account, region, and session length (15 to 60 minutes).</li>
+              <li>Assigned roles show up as standard AWS profiles; credentials are issued on demand through <code>credential_process</code> and expire on their own. The CLI, SDKs, and Terraform just work.</li>
+              <li>Change a workspace's roles and running sessions pick it up without a restart.</li>
+            </ul>
+          </div>
         </article>
       </div>
     </section>
 
-    <!-- Memory -->
-    <section class="memory wrap" id="memory" aria-labelledby="mem-h">
-      <h2 id="mem-h" class="section-h">A fleet that remembers</h2>
-      <p class="section-lede">Every session feeds a local knowledge base that your agents can search, so the next session starts from what the last one learned.</p>
-
-      <ol class="pipeline" aria-hidden="true">
-        <li>Transcripts</li><li>Database</li><li>Vectors</li><li>Summaries</li><li>Knowledge</li><li>Automations</li>
-      </ol>
-
-      <div class="mem-grid">
-        <article class="mem">
-          <span class="mode-tag">Transcript DB</span>
-          <h3>Every session, on the record</h3>
-          <p>Every event an agent writes is stored in a local database: SQLite by default, or Postgres. A durable mirror keeps the full transcript even after the agent compacts its context. It's kept outside every container, so no workspace can read it off disk. Search your whole history and resume any session in any workspace.</p>
+    <!-- Run anywhere -->
+    <section class="runmodes wrap" id="run-anywhere" aria-labelledby="run-h">
+      <h2 id="run-h" class="section-h">Run it where the work lives</h2>
+      <p class="section-lede">Every workspace picks its own backend, so one fleet can mix all three, side by side in the same window.</p>
+      <div class="card-grid card-grid-3">
+        <article class="card">
+          <figure class="shot"><img src="assets/img/run-container.png" width="718" height="282" loading="lazy"
+            alt="New workspace form with Container selected: an isolated Docker runner on a chosen image."></figure>
+          <div class="card-body">
+            <span class="tag">Container</span>
+            <h3>In a sandbox</h3>
+            <p>Each workspace gets its own Docker container, private folder, CPU and memory caps, and private network. Pause it, quit the app, and resume tomorrow with every session intact.</p>
+          </div>
         </article>
-        <article class="mem">
-          <span class="mode-tag">Vector DB</span>
-          <h3>Search by meaning</h3>
-          <p>Turns, summaries, and knowledge are embedded on your machine by a small local model (bge-small) running in a sandboxed sidecar, and stored as vectors alongside the transcripts. Agents search across the fleet's history by meaning, not just keywords, and nothing is sent to a third party for indexing.</p>
+        <article class="card">
+          <figure class="shot"><img src="assets/img/run-local.png" width="718" height="173" loading="lazy"
+            alt="New workspace form with Local selected: run directly on this computer or through a custom command."></figure>
+          <div class="card-body">
+            <span class="tag">Local</span>
+            <h3>On your machine</h3>
+            <p>The agent runs as a host process in a folder you choose: natively, under WSL, or through your own launcher command. No Docker required, so it's the fastest way to start.</p>
+          </div>
         </article>
-        <article class="mem">
-          <span class="mode-tag">Knowledge</span>
-          <h3>Knowledge that writes itself</h3>
-          <p>Background forks of your live sessions pull out the durable parts (decisions, root causes, gotchas, dead ends and why) and record each as a short claim with links to its source. They run as a session's context fills up, or when another agent searches its history. Before re-investigating anything, an agent checks what the fleet already knows.</p>
-        </article>
-        <article class="mem">
-          <span class="mode-tag">Summaries</span>
-          <h3>Rolling session summaries</h3>
-          <p>As a session runs, Fleet writes a running series of chapter summaries with tags, each picking up where the last left off, and gives the session a readable title. Skim what a long session did in seconds. Summaries are indexed too, so search finds the right chapter.</p>
-        </article>
-        <article class="mem mem-wide">
-          <span class="mode-tag">Automations</span>
-          <h3>Put the fleet on a schedule</h3>
-          <p>Define automations in YAML. They can fire on a cron schedule, on demand, or on events such as a session going idle, a workspace starting, or a new todo. Steps send prompts to a live or fresh session, or run scripts in a container or on your computer. An agent can choose when its automation runs next, results land in your inbox, and a failed run sends you a notification. Agents can even draft new automations for you to approve.</p>
+        <article class="card">
+          <figure class="shot"><img src="assets/img/run-remote.png" width="718" height="264" loading="lazy"
+            alt="New workspace form with Remote selected: connect to a fleet-host deployment, signing in with GitHub."></figure>
+          <div class="card-body">
+            <span class="tag">Remote</span>
+            <h3>On a server</h3>
+            <p>Connect to a workspace hosted on a server or Kubernetes cluster by its URL. Sessions keep working while your laptop sleeps, and they show up in the same fleet view as your local ones.</p>
+          </div>
         </article>
       </div>
     </section>
 
     <!-- Agents -->
     <section class="agents wrap" id="agents" aria-labelledby="agents-h">
-      <h2 id="agents-h" class="section-h">Works with your agent</h2>
-      <div class="agent-grid">
-        <div class="agent-card">
-          <h3><span class="pill pill-full">Full support</span> Claude Code</h3>
-          <p>Everything above, including live cost, token, and context telemetry, plan-usage tracking, session history with resume, and Committee orchestration.</p>
-        </div>
-        <div class="agent-card">
-          <h3><span class="pill">Runs in Fleet</span> Any terminal agent</h3>
-          <p>Codex, Gemini CLI, Aider, and other CLI agents run in the same sandboxed, pausable workspaces — with the fleet view, Docker isolation, and drag-and-drop.</p>
-        </div>
+      <h2 id="agents-h" class="section-h">Works with your agent and your models</h2>
+      <div class="card-grid card-grid-3">
+        <article class="card">
+          <figure class="shot"><img src="assets/img/model-open.png" width="716" height="212" loading="lazy"
+            alt="Model picker listing Claude (claude.ai account or API key) and a local Ollama qwen3-coder endpoint."></figure>
+          <div class="card-body">
+            <span class="tag tag-full">Full support</span>
+            <h3>Claude Code</h3>
+            <p>Everything on this page, including live cost, token, and context telemetry, plan-usage tracking, session history with resume, knowledge capture, and Committee orchestration.</p>
+          </div>
+        </article>
+        <article class="card">
+          <figure class="shot"><img src="assets/img/agent-endpoint.png" width="718" height="242" loading="lazy"
+            alt="Workspace on a local Ollama endpoint with the agent picker: Claude Code (full feature set, long prompts) or Pi (short prompts, suits small local models)."></figure>
+          <div class="card-body">
+            <span class="tag">Built in</span>
+            <h3>Pi, for small local models</h3>
+            <p>On a local model, a workspace can run the Pi coding agent instead. Its opening prompt is several times shorter (about 2K tokens to Claude Code's 15K), so a small model on modest hardware gets to work much sooner.</p>
+          </div>
+        </article>
+        <article class="card">
+          <figure class="shot shot-scroll"><img src="assets/img/endpoint-form.png" width="736" height="560" loading="lazy"
+            alt="Add endpoint form: name Ollama on workstation, base URL http://127.0.0.1:11434, model qwen3-coder:30b, context length 40960, and optional server control."></figure>
+          <div class="card-body">
+            <span class="tag">Any endpoint</span>
+            <h3>Bring your own models</h3>
+            <p>Register Ollama, llama-server, or any endpoint that speaks the Anthropic Messages API, with its context length and optional start/stop commands so Fleet can run the server for you. Keys live in the vault and each workspace picks its model. Other CLI agents — Codex, Gemini CLI, Aider — run in a shell tab inside the same sandbox.</p>
+          </div>
+        </article>
       </div>
     </section>
 
     <!-- Private + Loadouts -->
     <section class="duo wrap">
-      <div class="panel">
-        <h2>Local-first &amp; private</h2>
-        <ul class="checks">
-          <li>Runs on your machine against your own Docker daemon.</li>
-          <li>Credentials live in your OS keychain and never touch disk in plaintext.</li>
-          <li>No remote orchestrator, no cloud, no telemetry.</li>
-        </ul>
-      </div>
-      <div class="panel">
-        <h2>Loadouts</h2>
-        <p>Installable packs of skills, commands, rules, and config. Equip an agent with tools and knowledge in one click — applied automatically when it goes idle.</p>
-        <p><a href="https://github.com/ImIOImI/claude-fleet-loadouts">Browse loadouts →</a></p>
+      <div class="card-grid">
+        <article class="card">
+          <figure class="shot"><img src="assets/img/vault.png" width="760" height="239" loading="lazy"
+            alt="Vault settings: secret keys such as DATADOG_API_KEY and OPENAI_API_KEY, values hidden, with tags."></figure>
+          <div class="card-body">
+            <span class="tag">Private</span>
+            <h3>Local-first &amp; private</h3>
+            <ul class="checks">
+              <li>Runs on your machine against your own Docker daemon.</li>
+              <li>Secrets live in your OS keychain and are injected per workspace; they never touch disk in plaintext.</li>
+              <li>No remote orchestrator, no cloud, no telemetry.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="card">
+          <figure class="shot shot-scroll"><img src="assets/img/loadouts.png" width="718" height="794" loading="lazy"
+            alt="Loadout browser: installable packs such as Committee Manager, Conventional Commits, and Expert API Design, Performance and Security, filterable by tag."></figure>
+          <div class="card-body">
+            <span class="tag">Loadouts</span>
+            <h3>Equip an agent in one click</h3>
+            <p>Installable packs of skills, commands, rules, and config, published as OCI artifacts. Browse, favorite, and install them per workspace — applied automatically when the agent goes idle.</p>
+            <p><a href="https://github.com/ImIOImI/claude-fleet-loadouts">Browse loadouts →</a></p>
+          </div>
+        </article>
       </div>
     </section>
 
