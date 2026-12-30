@@ -55,11 +55,7 @@ a:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-
 /* Nav */
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; flex-wrap: wrap; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 1.15rem; text-decoration: none; }
-.brand-mark {
-  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px;
-  background: var(--accent-soft); color: var(--accent); font-family: var(--mono); font-weight: 700;
-  border: 1px solid color-mix(in oklch, var(--accent) 40%, transparent);
-}
+.brand-mark { display: block; width: 32px; height: 32px; flex: none; }
 .nav nav { display: flex; gap: 22px; flex-wrap: wrap; }
 .nav nav a { color: var(--ink-1); text-decoration: none; font-size: 0.95rem; }
 .nav nav a:hover { color: var(--ink); }
