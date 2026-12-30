@@ -139,7 +139,7 @@
           <h3>What Fleet adds when it creates the container</h3>
           <p>Every container gets its own folder from the desktop, mounted at <code>/fleet/mcp</code>:</p>
           <div class="code-wrap"><pre class="code"><code>/fleet/mcp/
-├── bin/gh          <span class="c-com"># three-line shim, first on PATH</span>
+├── bin/gh          <span class="c-com"># three-line shim, first on PATH (separate read-only mount)</span>
 ├── gh-cred.cjs     <span class="c-com"># the GitHub helper: plain Node, no dependencies</span>
 ├── aws-cred.cjs    <span class="c-com"># the AWS helper, same pattern</span>
 ├── aws-config      <span class="c-com"># AWS profiles that point at aws-cred.cjs</span>
@@ -157,6 +157,21 @@ GIT_CONFIG_KEY_2=credential.https://github.com.useHttpPath  <span class="c-com">
           <div class="code-wrap"><pre class="code"><code>#!/bin/sh
 <span class="c-com"># Written by claude-fleet: runs gh with a per-operation GitHub token.</span>
 exec node "$(dirname "$0")/../gh-cred.cjs" gh -- "$@"</code></pre></div>
+
+          <h3>How the shim gets into the container</h3>
+          <p>Nothing is installed into the image or copied into the container. The desktop writes the files on your computer and Docker mounts them in when the container is created:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">What</th><th scope="col">Written by the desktop to</th><th scope="col">Inside the container</th><th scope="col">Refreshed</th></tr></thead>
+              <tbody>
+                <tr><td>The <code>gh</code> shim</td><td>an app-only folder, <code>github-bin/</code></td><td><code>/fleet/mcp/bin</code>, mounted <strong>read-only</strong></td><td>every app start and before every container create</td></tr>
+                <tr><td>The helpers and AWS profiles</td><td>the workspace's own folder, <code>mcp/&lt;workspace id&gt;/</code></td><td><code>/fleet/mcp</code>, mounted read-write (it also holds the private channel)</td><td>every app start and after a workspace is created</td></tr>
+                <tr><td><code>PATH</code> and the git settings</td><td>the container's environment</td><td>set when the container is created</td><td>on recreate</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Helper files are replaced with a write-then-rename, so a helper that is already running never reads a half-written file. Containers created before this wiring existed are offered a one-time recreate to pick it up.</p>
+          <p class="note"><strong>Why the shim gets its own read-only mount.</strong> The desktop never writes below the top level of a folder the container can write to. If the shim lived in a writable <code>bin/</code> folder, code in the container could replace that folder with a symlink to any directory on your computer, and the desktop's next refresh of the shim would write there. Keeping the shim in an app-only folder mounted read-only means the container can neither change it nor redirect the desktop's writes — and an agent can't edit the shim to go around Fleet.</p>
 
           <h3>What happens when an agent runs <code>gh pr create -R acme/api</code></h3>
           <ol class="steps">
