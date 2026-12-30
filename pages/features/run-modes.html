@@ -1,0 +1,57 @@
+<!-- title: Run modes | nav: Run modes | order: 50 | desc: Container, local and remote workspaces in Fleet: what each isolates, what it costs, how remote hosts work, and how one fleet mixes all three. -->
+      <article>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Deep dive</p>
+        <h1>Run modes</h1>
+        <p class="doc-lede">Every workspace picks its own backend when you create it. Most people live in containers; local workspaces are the zero-setup option; remote workspaces put long-running agents on a server. They all appear side by side in the same fleet.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col"></th><th scope="col">Container</th><th scope="col">Local</th><th scope="col">Remote</th></tr></thead>
+            <tbody>
+              <tr><td>Where it runs</td><td>A Docker container on your machine</td><td>A process on your machine</td><td>A server or Kubernetes cluster</td></tr>
+              <tr><td>Isolation</td><td>Own filesystem, network, limits</td><td>None — runs as you</td><td>The deployment's</td></tr>
+              <tr><td>Needs Docker</td><td>Yes</td><td>No</td><td>No (on your side)</td></tr>
+              <tr><td>Pause &amp; resume</td><td>Yes</td><td>WSL only</td><td>Runs while you're away</td></tr>
+              <tr><td>Network gateway, credentials</td><td>Yes</td><td>No</td><td>The host's</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <section id="container">
+          <h2>Container: the sandbox</h2>
+          <figure class="doc-fig"><img src="../assets/img/run-container.png" width="718" height="282" alt="New workspace form with Container selected and the runner image."></figure>
+          <p>Each container workspace gets:</p>
+          <ul class="checks">
+            <li><strong>Its own folder</strong> mounted at <code>/workspace</code>, plus a fleet-wide <code>/shared</code> folder for handing files between agents, and any extra folders you choose (read-only if you like).</li>
+            <li><strong>An image you pick.</strong> The runner image ships Node, git, ripgrep and friends, with variants for other toolchains; your own images work too, from a searchable library.</li>
+            <li><strong>Limits</strong> on CPU and memory, a private network behind the <a href="network.html">gateway</a>, and files owned by your user rather than root.</li>
+            <li><strong>Persistent state.</strong> The agent's settings and logins survive recreating the container, so you don't redo onboarding.</li>
+            <li><strong>Optional Docker access</strong> through a filtering proxy, so agents can build and run test stacks without the host's Docker socket.</li>
+          </ul>
+          <figure class="doc-fig"><img src="../assets/img/workspace-card.png" width="960" height="468" alt="Workspace card: private folder, shared folder, image, and CPU and memory limits."></figure>
+        </section>
+
+        <section id="local">
+          <h2>Local: on your machine</h2>
+          <figure class="doc-fig"><img src="../assets/img/run-local.png" width="718" height="173" alt="New workspace form with Local selected: run on this computer or through a custom command."></figure>
+          <p>A local workspace runs the agent directly in a folder you choose — natively, inside a WSL distribution on Windows, or through your own launcher command. It needs no Docker at all, which makes it the fastest way to try Fleet and the right choice when an agent needs your real toolchain. You still get the fleet view, session history, telemetry and automations.</p>
+          <p class="note">A local workspace runs as you, with your files and network. Fleet says so in the form: it can't be isolated, so the gateway and scoped credentials don't apply. WSL workspaces can pause; native ones can't.</p>
+        </section>
+
+        <section id="remote">
+          <h2>Remote: on a server</h2>
+          <figure class="doc-fig"><img src="../assets/img/run-remote.png" width="718" height="264" alt="New workspace form with Remote selected: connect to a fleet-host deployment with your GitHub sign-in."></figure>
+          <p>A remote workspace is served by <strong>fleet-host</strong>, a headless service you deploy — typically a pair of pods in Kubernetes: one for the host API, one for the agent and its broker. You add it to your desktop by URL; it checks who you are with your GitHub sign-in, so one sign-in serves every host.</p>
+          <ul class="checks">
+            <li><strong>Keeps working while your laptop sleeps.</strong> Sessions live on the server; you attach from the desktop like any other workspace.</li>
+            <li><strong>Shared, with tiers.</strong> A host can serve several people. Each gets a tier — <em>read</em>, <em>steer</em> or <em>session</em> — checked by the host on every request.</li>
+            <li><strong>Its own memory and automations.</strong> The host keeps its sessions in Postgres, runs its automations from its config, and serves the fleet-state tools to its sessions. Its todos and notifications reach your desktop through your own notification rules.</li>
+            <li><strong>Publish history to it.</strong> Send local transcripts to a remote workspace so its agents can search them.</li>
+          </ul>
+        </section>
+
+        <section id="sharing">
+          <h2>Sharing folders between machines</h2>
+          <p>Several machines can keep folders under <code>/shared</code> in sync through git, including offline work that merges later. It isn't a special feature: it's the <code>git-sync</code> <a href="loadouts.html">loadout</a>, a five-minute automation you install like any other.</p>
+        </section>
+      </article>

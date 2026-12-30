@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory &amp; automations — Fleet</title>
+  <meta name="description" content="How Fleet stores every session, searches it by meaning on your machine, extracts durable knowledge, writes rolling summaries, and runs scheduled and event-driven automations with an inbox.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://fleet-agents.com/features/memory.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Memory &amp; automations — Fleet">
+  <meta property="og:description" content="How Fleet stores every session, searches it by meaning on your machine, extracts durable knowledge, writes rolling summaries, and runs scheduled and event-driven automations with an inbox.">
+  <meta property="og:image" content="https://fleet-agents.com/assets/img/top-strip-chips.png">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav wrap">
+    <a class="brand" href="../" aria-label="Fleet home">
+      <span class="brand-mark" aria-hidden="true">f</span> Fleet
+    </a>
+    <nav aria-label="Primary">
+      <a href="./">Features</a>
+      <a href="plugins.html">Plugins</a>
+      <a href="../#download">Download</a>
+      <a href="https://github.com/ImIOImI/claude-fleet">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="doc-layout wrap">
+    <aside class="doc-side">
+      <nav aria-label="Feature deep dives">
+        <p class="doc-side-h">Deep dives</p>
+        <ul>
+          <li><a href="./">Overview</a></li>
+          <li><a href="fleet.html">Fleet &amp; observability</a></li>
+          <li><a href="memory.html" aria-current="page">Memory &amp; automations</a></li>
+          <li><a href="network.html">Network gateway</a></li>
+          <li><a href="credentials.html">Credentials</a></li>
+          <li><a href="run-modes.html">Run modes</a></li>
+          <li><a href="agents.html">Agents &amp; models</a></li>
+          <li><a href="loadouts.html">Loadouts</a></li>
+          <li><a href="plugins.html">Plugin interface</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <main id="main" class="doc">
+<article>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Deep dive</p>
+        <h1>Memory &amp; automations</h1>
+        <p class="doc-lede">Agents forget everything between sessions. Fleet doesn't. Every turn lands in a local database; Fleet indexes it, summarizes it, and distills the parts worth keeping — and your agents can search all of it. Automations then put the fleet to work without you at the keyboard.</p>
+
+        <figure class="doc-fig doc-fig-flow" aria-label="Pipeline">
+          <ol class="pipeline" aria-hidden="true"><li>Transcripts</li><li>Database</li><li>Vectors</li><li>Summaries</li><li>Knowledge</li><li>Automations</li></ol>
+        </figure>
+
+        <nav class="toc" aria-label="On this page">
+          <a href="#db">Transcript database</a>
+          <a href="#vectors">Search by meaning</a>
+          <a href="#knowledge">Knowledge capture</a>
+          <a href="#summaries">Rolling summaries</a>
+          <a href="#automations">Automations</a>
+          <a href="#inbox">Inbox &amp; notifications</a>
+        </nav>
+
+        <section id="db">
+          <h2>The transcript database</h2>
+          <p>Every event an agent writes to its transcript is ingested exactly once into a local store: <strong>SQLite</strong> by default (no setup, works without Docker), or <strong>Postgres with pgvector</strong> in a container Fleet manages for you, reachable only on <code>127.0.0.1</code>. Ingestion is idempotent, so replaying files never double-counts.</p>
+          <ul class="checks">
+            <li><strong>Survives compaction.</strong> When an agent compacts its context, the earlier turns vanish from its working memory. A per-workspace <em>durable mirror</em> keeps an append-only copy of every event, so nothing is lost.</li>
+            <li><strong>Host-private.</strong> The mirror lives in Fleet's data folder and is never mounted into any container — not even its own. Access to history is always mediated by the app.</li>
+            <li><strong>Queryable by agents.</strong> The read-only fleet-state MCP server gives agents typed tools for their own sessions, cost and events, plus a <code>query</code> tool for ad-hoc SQL. Reads are confined to the workspaces the caller is allowed to see.</li>
+          </ul>
+          <figure class="term" aria-label="Example: an agent querying session history">
+            <pre><span class="t-dot">●</span> <span class="t-tool">query</span>("SELECT workspace, count(*) … FROM sessions GROUP BY 1")
+<span class="t-dim">  └</span> workspace        sessions   cost
+    api-migrator           14   $38.20
+    schema-review           9   $12.75</pre>
+            <figcaption>Example tool call</figcaption>
+          </figure>
+        </section>
+
+        <section id="vectors">
+          <h2>Search by meaning, entirely on your machine</h2>
+          <p>Turn text, chapter summaries and knowledge claims are embedded by <strong>bge-small-en-v1.5</strong> (quantized, 384 dimensions) running in <code>fleet-embedder</code>, a small Rust sidecar process. Keeping the model out of the app's main process means loading and inference never stall the UI; the model files are pinned and checked by SHA-256. The vectors sit next to the transcripts in the same database.</p>
+          <p>Agents call <code>search_transcripts</code> and find the session where a decision was made even when they don't remember the words used; you get the same search from the sessions list. Nothing is sent to a third party for indexing. If the embedder fails, search reports that it's off — ingestion and everything else keep working.</p>
+        </section>
+
+        <section id="knowledge">
+          <h2>Knowledge that writes itself</h2>
+          <figure class="term" aria-label="Example: searching and recording fleet knowledge">
+            <pre><span class="t-dot">●</span> <span class="t-tool">search_claims</span>("gateway TLS certificates")
+<span class="t-dim">  └</span> <span class="t-tag">gotcha</span>   Windows proxy client certs rotate on every start;
+             pin them by fingerprint.  <span class="t-dim">Claude Fleet · Dec 26 · #714</span>
+<span class="t-dot">●</span> <span class="t-tool">record_claim</span>(kind: "root-cause", topics: ["github-auth"], …)
+<span class="t-dim">  └</span> saved · visible to the fleet</pre>
+            <figcaption>Example tool calls</figcaption>
+          </figure>
+          <p>A <strong>claim</strong> is one short, self-contained piece of durable knowledge — a decision, a root cause, a fact, a gotcha, or an option that was rejected and why — with topics and links to the issue, PR or file it came from. Agents search claims before re-investigating something another session already figured out.</p>
+          <p>Most claims are written automatically. A <strong>capture fork</strong> is a headless copy of a live session, told to record what's worth keeping. Forks run:</p>
+          <ul class="checks">
+            <li>when a session's context fills past a threshold (85% by default) — the moment detail is about to be compacted away;</li>
+            <li>when another agent's search lands on a session that has grown since it was last captured;</li>
+            <li>optionally, every N turns.</li>
+          </ul>
+          <p>Guard rails keep it cheap and safe: at most two forks at once, at least ten minutes between captures of a session, a daily cap, no capturing of forks or automation sessions, and a per-workspace setting to keep its claims <em>private</em> to that workspace. A global switch turns it all off.</p>
+        </section>
+
+        <section id="summaries">
+          <h2>Rolling session summaries</h2>
+          <figure class="term" aria-label="Example: chapter summaries">
+            <pre><span class="t-tool">Migrate billing to the v2 API</span>
+<span class="t-dim">ch 1 · 09:12</span>  Mapped v1 endpoints to v2; three fields removed.  <span class="t-tag">#billing</span>
+<span class="t-dim">ch 2 · 10:40</span>  Rewrote the client and retries; webhooks failing. <span class="t-tag">#tests</span>
+<span class="t-dim">ch 3 · 11:55</span>  Fixed the webhook signature and opened the PR.    <span class="t-tag">#pr</span></pre>
+            <figcaption>Example summary</figcaption>
+          </figure>
+          <p>A hook in each workspace writes <strong>chapter summaries</strong> as a session runs: once enough new turns have landed (about twenty by default) and a couple of minutes have passed, a small model summarizes the turns since the last chapter, picking up from the previous one, and adds tags. Summaries go to a separate file, never into the live transcript, so resuming a session is unaffected. Sessions also get a short readable title. Summaries are embedded too, so search can land on the right chapter of a long session.</p>
+        </section>
+
+        <section id="automations">
+          <h2>Automations</h2>
+          <figure class="doc-fig"><img src="../assets/img/automations.png" width="840" height="570" alt="The Automations tab: three automations with schedules and next runs, and the dependency-audit detail with its trigger and prompt step."></figure>
+          <p>An automation is a short YAML definition: when to run, and what to do.</p>
+          <div class="cols">
+            <div>
+              <h3>Triggers</h3>
+              <ul class="checks">
+                <li><strong>Schedule</strong>: a cron expression with a time zone. A closed app gets one catch-up run, not a flood.</li>
+                <li><strong>Manual</strong>: Run now, with a form built from typed parameters — optionally callable by named workspaces.</li>
+                <li><strong>Events</strong>: a session going idle, a workspace starting, or a new todo, debounced so a burst becomes one run.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Steps</h3>
+              <ul class="checks">
+                <li><strong>Prompt</strong> a workspace's live session, or a fresh headless one with a restricted tool list.</li>
+                <li><strong>Script</strong> in the automations workspace, in a named container workspace, or on your computer in a shell you pick (host steps are flagged in red).</li>
+                <li>Up to ten steps, each with its own timeout; later steps can use earlier output.</li>
+              </ul>
+            </div>
+          </div>
+          <ul class="checks">
+            <li><strong>Agents pick the next run.</strong> With a minimum interval set, a run can say "check again in 4 hours" and that replaces the cron until then.</li>
+            <li><strong>Prompt hygiene.</strong> Script output and caller arguments are never spliced into instructions; they arrive in labelled blocks marked as data, a guard against prompt injection from fetched text.</li>
+            <li><strong>Concurrency and limits.</strong> Skip or queue overlapping runs, a per-automation rate cap, and an <code>interrupted</code> state if the app quits mid-run.</li>
+            <li><strong>Drafted by Claude, approved by you.</strong> An <em>automations workspace</em> can draft new automations and changes as proposals; nothing applies until you approve it.</li>
+            <li><strong>Remote hosts run their own.</strong> A remote workspace's automations run on its host from the host's config; you see them read-only in the same tab.</li>
+          </ul>
+        </section>
+
+        <section id="inbox">
+          <h2>Inbox &amp; notifications</h2>
+          <p>Agents and automations report back through <strong>todos</strong> — titled, prioritized (urgent to low), tagged, de-duplicated by key so a recurring error bumps one todo instead of creating fifty — and <strong>notifications</strong>. Delivery follows your rules: per source, item or tag levels; snoozes; downtime schedules; and a pause with "let urgent through". The Activity tab shows everything that was delivered or held back, and why.</p>
+        </section>
+      </article>
+      <nav class="doc-pager" aria-label="More deep dives"><a class="prev" href="fleet.html"><span>Previous</span>Fleet &amp; observability</a><a class="next" href="network.html"><span>Next</span>Network gateway</a></nav>
+    </main>
+  </div>
+
+  <footer class="foot wrap">
+    <span>Fleet · <a href="https://github.com/ImIOImI/claude-fleet">Source on GitHub</a></span>
+    <span>Not affiliated with any AI model provider.</span>
+  </footer>
+</body>
+</html>

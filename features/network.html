@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Network gateway — Fleet</title>
+  <meta name="description" content="How Fleet isolates workspaces on internal networks behind one Envoy gateway, applies per-workspace egress policy with on-demand access requests, encrypts every hop with mTLS, and gives agents safe Docker access.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://fleet-agents.com/features/network.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Network gateway — Fleet">
+  <meta property="og:description" content="How Fleet isolates workspaces on internal networks behind one Envoy gateway, applies per-workspace egress policy with on-demand access requests, encrypts every hop with mTLS, and gives agents safe Docker access.">
+  <meta property="og:image" content="https://fleet-agents.com/assets/img/top-strip-chips.png">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav wrap">
+    <a class="brand" href="../" aria-label="Fleet home">
+      <span class="brand-mark" aria-hidden="true">f</span> Fleet
+    </a>
+    <nav aria-label="Primary">
+      <a href="./">Features</a>
+      <a href="plugins.html">Plugins</a>
+      <a href="../#download">Download</a>
+      <a href="https://github.com/ImIOImI/claude-fleet">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="doc-layout wrap">
+    <aside class="doc-side">
+      <nav aria-label="Feature deep dives">
+        <p class="doc-side-h">Deep dives</p>
+        <ul>
+          <li><a href="./">Overview</a></li>
+          <li><a href="fleet.html">Fleet &amp; observability</a></li>
+          <li><a href="memory.html">Memory &amp; automations</a></li>
+          <li><a href="network.html" aria-current="page">Network gateway</a></li>
+          <li><a href="credentials.html">Credentials</a></li>
+          <li><a href="run-modes.html">Run modes</a></li>
+          <li><a href="agents.html">Agents &amp; models</a></li>
+          <li><a href="loadouts.html">Loadouts</a></li>
+          <li><a href="plugins.html">Plugin interface</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <main id="main" class="doc">
+<article>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Deep dive</p>
+        <h1>Network gateway</h1>
+        <p class="doc-lede">An agent that can run commands can also open connections: to a package registry, to your home router, to a database on your corporate network, or to an attacker's server after a poisoned dependency or a prompt injection. Fleet gives every container workspace a network of its own and puts one gateway, under your control, between it and everything else.</p>
+
+        <nav class="toc" aria-label="On this page">
+          <a href="#shape">How it's built</a>
+          <a href="#policy">Policy</a>
+          <a href="#asks">Access requests</a>
+          <a href="#mtls">Mutual TLS</a>
+          <a href="#services">Launched containers</a>
+          <a href="#browser">Browser &amp; previews</a>
+          <a href="#docker">Docker access</a>
+          <a href="#limits">Limits</a>
+        </nav>
+
+        <section id="shape">
+          <h2>How it's built</h2>
+          <figure class="net-map">
+        <svg viewBox="0 0 760 420" role="img" aria-labelledby="netmap-t netmap-d">
+          <title id="netmap-t">How Fleet's workspace network is built</title>
+          <desc id="netmap-d">Each workspace and the containers it launches sit on their own internal Docker networks. A shim in the workspace connects to the cf-gateway container over an mTLS link. The gateway, made of Envoy and the gatekeeper policy engine, is the only container on the egress network. It applies each workspace's policy to the internet and to your computer and local network, and talks to the Fleet desktop app over its control API, which raises access requests. Workspaces cannot reach each other, and launched containers cannot reach the workspace.</desc>
+          <defs>
+            <marker id="nm-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="nm-head"/></marker>
+            <marker id="nm-arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="nm-head-a"/></marker>
+          </defs>
+
+          <!-- Workspace A -->
+          <rect class="nm-net" x="10" y="14" width="250" height="118" rx="12"/>
+          <text class="nm-netlabel" x="22" y="32">ws-api · internal network</text>
+          <rect class="nm-box" x="22" y="42" width="226" height="78" rx="9"/>
+          <text class="nm-t" x="36" y="64">api-service</text>
+          <text class="nm-s" x="36" y="80">agent · broker · tools</text>
+          <rect class="nm-shim" x="36" y="88" width="98" height="22" rx="6"/>
+          <text class="nm-s nm-c" x="85" y="103">fleet-shim</text>
+
+          <!-- Launched containers A -->
+          <rect class="nm-net nm-dash" x="10" y="144" width="250" height="62" rx="12"/>
+          <text class="nm-netlabel" x="22" y="162">back-api · containers it launches</text>
+          <rect class="nm-box" x="22" y="170" width="100" height="26" rx="6"/><text class="nm-s nm-c" x="72" y="187">postgres</text>
+          <rect class="nm-box" x="132" y="170" width="100" height="26" rx="6"/><text class="nm-s nm-c" x="182" y="187">redis</text>
+
+          <!-- Workspace B -->
+          <rect class="nm-net" x="10" y="250" width="250" height="118" rx="12"/>
+          <text class="nm-netlabel" x="22" y="268">ws-docs · internal network</text>
+          <rect class="nm-box" x="22" y="278" width="226" height="78" rx="9"/>
+          <text class="nm-t" x="36" y="300">docs-expert</text>
+          <text class="nm-s" x="36" y="316">agent · broker · tools</text>
+          <rect class="nm-shim" x="36" y="324" width="98" height="22" rx="6"/>
+          <text class="nm-s nm-c" x="85" y="339">fleet-shim</text>
+
+          <!-- Blocked paths -->
+          <text class="nm-x" x="22" y="232">✕ no route between workspaces</text>
+          <line class="nm-block" x1="238" y1="208" x2="238" y2="248"/>
+
+          <!-- Gateway -->
+          <rect class="nm-gw" x="330" y="120" width="150" height="160" rx="14"/>
+          <text class="nm-t nm-c" x="405" y="146">cf-gateway</text>
+          <rect class="nm-in" x="346" y="158" width="118" height="32" rx="7"/>
+          <text class="nm-s nm-c" x="405" y="178">Envoy</text>
+          <rect class="nm-in" x="346" y="198" width="118" height="44" rx="7"/>
+          <text class="nm-s nm-c" x="405" y="216">gatekeeper</text>
+          <text class="nm-s nm-c" x="405" y="232">policy · DNS · asks</text>
+          <text class="nm-s nm-c" x="405" y="266">only container on egress</text>
+
+          <!-- Links into the gateway -->
+          <path class="nm-mtls" d="M134,99 C230,99 250,170 328,172" marker-end="url(#nm-arr-a)"/>
+          <text class="nm-l" x="268" y="134">mTLS link</text>
+          <path class="nm-mtls" d="M134,335 C230,335 250,236 328,230" marker-end="url(#nm-arr-a)"/>
+          <text class="nm-l" x="268" y="300">mTLS link</text>
+          <path class="nm-line" d="M232,183 C280,183 290,200 328,202" marker-end="url(#nm-arr)"/>
+
+          <!-- Destinations -->
+          <rect class="nm-dst" x="560" y="40" width="190" height="62" rx="10"/>
+          <text class="nm-t" x="574" y="64">Internet</text>
+          <text class="nm-s" x="574" y="82">Allow · Ask · Deny · Require TLS</text>
+          <rect class="nm-dst" x="560" y="170" width="190" height="62" rx="10"/>
+          <text class="nm-t" x="574" y="194">Your computer &amp; LAN</text>
+          <text class="nm-s" x="574" y="212">Ask · Deny</text>
+          <rect class="nm-app" x="560" y="300" width="190" height="80" rx="10"/>
+          <text class="nm-t" x="574" y="324">Fleet desktop app</text>
+          <text class="nm-s" x="574" y="342">policy · grants · audit</text>
+          <text class="nm-s" x="574" y="358">access-request popups</text>
+
+          <path class="nm-line" d="M482,150 C520,150 525,72 558,72" marker-end="url(#nm-arr)"/>
+          <text class="nm-l" x="452" y="104">fleet-egress</text>
+          <path class="nm-line" d="M482,200 L558,200" marker-end="url(#nm-arr)"/>
+          <path class="nm-mtls" d="M482,252 C520,252 525,340 558,340" marker-start="url(#nm-arr-a)" marker-end="url(#nm-arr-a)"/>
+          <text class="nm-l" x="572" y="292">control API · mTLS</text>
+        </svg>
+        <figcaption>Workspaces and the containers they launch live on separate internal networks; the gateway joins each one and applies that workspace's policy.</figcaption>
+      </figure>
+          <ul class="checks">
+            <li><strong>Internal-only networks.</strong> Each container workspace's only network is <code>ws-&lt;id&gt;</code>, a Docker network with no route out. Containers the workspace launches get a second internal network, <code>back-&lt;id&gt;</code>. Neither can see any other workspace.</li>
+            <li><strong>One gateway.</strong> <code>cf-gateway</code> is a single app-managed container running <strong>Envoy</strong> as the data plane and <strong>gatekeeper</strong>, a Rust service that makes every allow/deny decision, filters DNS, writes Envoy's configuration and streams audit events. It joins every workspace network and is the only container on the outbound <code>fleet-egress</code> network.</li>
+            <li><strong>Hardened.</strong> The gateway runs as your user with a read-only filesystem, every Linux capability dropped and <code>no-new-privileges</code>. Fleet starts it on demand, watches it, and recreates it (replaying all state) if it disappears.</li>
+            <li><strong>Identity is the network, not a token.</strong> Each workspace, and separately its launched containers, gets its own proxy listener on its own network. The gateway knows who is calling from where the connection arrived — there's no credential inside the workspace that could be stolen and replayed.</li>
+          </ul>
+        </section>
+
+        <section id="policy">
+          <h2>Policy, per workspace</h2>
+          <figure class="doc-fig"><img src="../assets/img/network-policy.png" width="718" height="210" alt="Network access settings for a workspace: Internet allow/ask/deny, your computer and local network ask/deny, unencrypted traffic allow plain or require TLS."></figure>
+          <p>Each workspace has two policies — one for the workspace itself and one for <em>containers it launches</em> — so a test database you spin up can be stricter than the agent.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Setting</th><th scope="col">Choices</th><th scope="col">What it covers</th></tr></thead>
+              <tbody>
+                <tr><td>Internet</td><td>Allow · Ask · Deny</td><td>Public addresses, through the gateway.</td></tr>
+                <tr><td>Your computer and local network</td><td>Ask · Deny</td><td>Host ports, your home LAN, corporate routes and VPNs.</td></tr>
+                <tr><td>Unencrypted traffic</td><td>Allow plain · Require TLS</td><td>Require TLS refuses <code>http://</code> and tunnels that don't begin a TLS handshake, with per-host exemptions.</td></tr>
+                <tr><td>Allowed destinations</td><td><code>host:port</code>, <code>*.domain</code>, CIDR</td><td>Always allowed, for the workspace, its containers, or both.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Fleet's own endpoints (its MCP server, credential helpers) and the workspace's model endpoint always work. Every change applies live, with no restart and no recreate. Workspaces that need it can switch to <strong>direct</strong> mode and bypass the filter entirely.</p>
+        </section>
+
+        <section id="asks">
+          <h2>Access requests: ask, then allow</h2>
+          <figure class="doc-fig doc-fig-sm"><img src="../assets/img/network-request.png" width="476" height="444" alt="Network access request: api-service wants files.pythonhosted.org:443, with the agent's reason and allow-for and applies-to choices."></figure>
+          <p>When a connection hits an <em>Ask</em> rule, the gateway holds it (for up to two minutes) and Fleet shows a popup: which workspace, which destination, whether it's the internet or your local network, and — if the agent asked ahead with <code>request_network_access</code> — the agent's reason. You choose:</p>
+          <ul class="checks">
+            <li><strong>How long</strong>: 15 minutes, 1, 3 or 8 hours, a day, or forever.</li>
+            <li><strong>How wide</strong>: this exact host, a known host group (PyPI's three hosts, say), or the whole internet.</li>
+          </ul>
+          <p>Requests for your local network get a warning border, because allowing one lets code in the workspace reach a machine on your network as you. Denials are remembered briefly so a retry loop can't spam you. Grants, denials and connections are all audited.</p>
+        </section>
+
+        <section id="mtls">
+          <h2>Mutual TLS between every component</h2>
+          <p>Fleet creates its own certificate authority on your machine and uses it for every internal hop:</p>
+          <ul class="checks">
+            <li><strong>Workspace ↔ gateway.</strong> A small <code>fleet-shim</code> inside each workspace carries its traffic to the gateway over a TLS link, using a client certificate issued to that workspace alone.</li>
+            <li><strong>Gateway ↔ desktop.</strong> Fleet controls the gateway through its control API: a Unix socket on Linux and macOS that is never mounted into a workspace, and mutual TLS on Windows.</li>
+            <li><strong>Windows broker connections</strong> reach each workspace through the gateway over TLS with per-workspace server names, so no ports are published per container.</li>
+          </ul>
+        </section>
+
+        <section id="services">
+          <h2>Containers the workspace launches</h2>
+          <p>When an agent starts a database or a test service, it lands on <code>back-&lt;id&gt;</code>. The workspace reaches it by name (<code>postgres:5432</code>) through the gateway, with no DNS tricks and no ask. Launched containers can never connect back to the workspace, so a compromised test container can't attack the agent's environment.</p>
+        </section>
+
+        <section id="browser">
+          <h2>The in-app browser and previews</h2>
+          <p>Browser tabs and dev-server previews connect from inside the workspace, and every connection is checked there: loopback, the workspace's own service networks, or public addresses. Never the Docker host, other private ranges, or another workspace. Browser storage is per workspace and is cleared when the workspace is deleted with its state.</p>
+        </section>
+
+        <section id="docker">
+          <h2>Docker access for agents, without the Docker socket</h2>
+          <p>Agents often need Docker to build an image or run a test stack, but mounting the Docker socket hands over the whole machine. Instead, an opted-in workspace gets its own <strong>Docker API proxy</strong>:</p>
+          <ul class="checks">
+            <li>Refuses privileged containers, added capabilities, devices, host bind mounts and other escapes.</li>
+            <li>Labels everything the workspace creates and only lets it see or touch its own containers, networks, volumes and images.</li>
+            <li>Classic <code>docker build</code> and <code>docker compose</code> work; BuildKit's gRPC path is refused until it can be inspected the same way.</li>
+            <li>Deleting the workspace cleans up what it created; images it pulled stay.</li>
+          </ul>
+        </section>
+
+        <section id="limits">
+          <h2>Limits, honestly</h2>
+          <ul class="checks">
+            <li><strong>Local workspaces can't be isolated.</strong> They run directly on your computer as you, so the gateway doesn't apply; the form says so.</li>
+            <li><strong>HTTPS isn't intercepted.</strong> The gateway sees which host a TLS connection is for, not its contents.</li>
+            <li><strong>Older containers</strong> created before the gateway keep working on their previous network until you accept the recreate prompt.</li>
+          </ul>
+        </section>
+      </article>
+      <nav class="doc-pager" aria-label="More deep dives"><a class="prev" href="memory.html"><span>Previous</span>Memory &amp; automations</a><a class="next" href="credentials.html"><span>Next</span>Credentials</a></nav>
+    </main>
+  </div>
+
+  <footer class="foot wrap">
+    <span>Fleet · <a href="https://github.com/ImIOImI/claude-fleet">Source on GitHub</a></span>
+    <span>Not affiliated with any AI model provider.</span>
+  </footer>
+</body>
+</html>

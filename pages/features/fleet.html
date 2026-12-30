@@ -1,0 +1,79 @@
+<!-- title: Fleet & observability | nav: Fleet & observability | order: 10 | desc: How Fleet runs several agents in one window: the fleet view, expert workspaces that pause and resume, transcript-based cost and context telemetry, the plan budget, the Committee, and session history. -->
+      <article>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Deep dive</p>
+        <h1>Fleet &amp; observability</h1>
+        <p class="doc-lede">Fleet is an operator console: it doesn't replace your coding agent, it runs several of them side by side and shows you what each one is doing and spending. This page covers the window itself, how sessions survive, and where the numbers come from.</p>
+
+        <nav class="toc" aria-label="On this page">
+          <a href="#window">The fleet window</a>
+          <a href="#experts">Expert workspaces</a>
+          <a href="#observability">Observability</a>
+          <a href="#budget">Plan budget</a>
+          <a href="#committee">The Committee</a>
+          <a href="#history">Session history</a>
+          <a href="#drop">Drop in anything</a>
+        </nav>
+
+        <section id="window">
+          <h2>The fleet window</h2>
+          <figure class="doc-fig"><img src="../assets/img/top-strip-chips.png" width="2080" height="184" alt="The top strip: workspace chips for api-migrator (active), schema-review (working) and docs-expert (paused)."></figure>
+          <p>A <strong>workspace</strong> is a named place where an agent works against a folder. Each one appears as a chip in the top strip with its colour, its state (running, working, paused) and a one-line summary of recent activity. Click a chip and the whole window follows: its terminal tabs in the middle, its sessions on the left, its telemetry on the right.</p>
+          <ul class="checks">
+            <li><strong>Tabs per workspace.</strong> Open several agent sessions, a plain shell, or a browser tab inside the same workspace. Drag a tab out to give it its own window; it keeps running and comes back when you close the window.</li>
+            <li><strong>An in-app browser that lives inside the sandbox.</strong> Its traffic leaves from the workspace container, so <code>localhost</code> means the workspace's own servers, and it can never reach your computer or another workspace.</li>
+            <li><strong>Dev-server previews.</strong> When an agent starts Vite, Next or any HTTP server, Fleet notices the port, the agent can label it, and one click opens it — relayed over the existing broker connection, with no published ports.</li>
+            <li><strong>Workspaces outlive their containers.</strong> Each has a stable id and a manifest on disk, so you can stop, delete the container, edit settings and recreate it without losing its identity or history.</li>
+          </ul>
+        </section>
+
+        <section id="experts">
+          <h2>Expert workspaces that never lose the thread</h2>
+          <figure class="doc-fig doc-fig-sm"><img src="../assets/img/chip-lifecycle-menu.png" width="840" height="600" alt="A paused workspace's chip menu offering Resume."></figure>
+          <p>Inside every container runs a small <strong>broker</strong> (a Go process that is the container's PID 1). It owns every agent process and its terminal, so a session doesn't depend on the app being open. Close the window, quit Fleet, or lose the connection, and the agent keeps working; reattach and the broker replays recent output so your scrollback comes back.</p>
+          <p><strong>Pause</strong> freezes the whole container — every session, every in-memory analysis, every MCP server's state. <strong>Resume</strong> hours or days later and everything continues from exactly where it stopped. That's what makes an <em>expert workspace</em> practical: load your architecture docs or a large codebase into a session once, pause it, and wake it when there's a PR to review or a question to answer, without paying to re-prime the context.</p>
+          <p class="note">Containers use Docker's <code>unless-stopped</code> restart policy, so a workspace that was running comes back after a reboot, while one you stopped on purpose stays down.</p>
+        </section>
+
+        <section id="observability">
+          <h2>Observability from the transcript, not the screen</h2>
+          <figure class="doc-fig doc-fig-tall"><img src="../assets/img/observability-rail.png" width="680" height="1520" alt="The observability rail: plan usage, session cost graph, token breakdown, per-terminal context bars and recent tool calls."></figure>
+          <p>Claude Code already writes a structured transcript (JSONL) of every turn. Fleet tails those files, ingests each new line once into a local database, and builds everything from that — never by scraping terminal output, which would break on every UI change.</p>
+          <ul class="checks">
+            <li><strong>Cost per session</strong>, priced per model and service tier, with a per-turn sparkline so you can see which step got expensive. Models Fleet has no price for show <code>—</code> rather than a misleading <code>$0.00</code>.</li>
+            <li><strong>Token breakdown</strong>: input, output, cache reads and cache writes.</li>
+            <li><strong>Context rail</strong>: a thin bar above each terminal fills with the latest turn's share of the model's context window, with a tick at 80% where Claude auto-compacts — so a compaction never surprises you mid-task.</li>
+            <li><strong>Recent tool calls</strong> with duration and status; failures are flagged, so you spot the test run that just broke without scrolling.</li>
+            <li><strong>Fleet view</strong>: switch the rail from one workspace to all of them.</li>
+          </ul>
+          <figure class="doc-fig"><img src="../assets/img/context-rail.png" width="1520" height="456" alt="The context rail over a terminal, about 68% full, with the 80% compaction tick."></figure>
+        </section>
+
+        <section id="budget">
+          <h2>Stay inside your plan's budget</h2>
+          <figure class="doc-fig doc-fig-sm"><img src="../assets/img/plan-usage-tokens.png" width="960" height="564" alt="The plan-usage gauge at 23% left above a per-turn token sparkline."></figure>
+          <p>Subscription plans limit tokens over a rolling window, and that limit is shared by every session on your account. Fleet sums usage across <em>all</em> workspaces in the current window (five hours by default) into one gauge that turns amber, then red, as you approach the ceiling. Presets cover common plans and you can calibrate your own. One runaway agent can't quietly burn the window for the rest without you seeing it.</p>
+        </section>
+
+        <section id="committee">
+          <h2>The Committee: agents that coordinate</h2>
+          <figure class="doc-fig doc-fig-sm"><img src="../assets/img/committee-matrix.png" width="672" height="796" alt="The Committee grant matrix: a manager's read, post and pause grants over expert workspaces."></figure>
+          <p>Sometimes you want a panel, not a single agent: an architect, a security reviewer and a performance expert arguing over a PR. The Committee lets one <strong>manager</strong> workspace drive others through MCP tools — <code>committee_unpause</code>, <code>committee_post</code> (send a message into an expert's live session), <code>committee_status</code>, <code>committee_collect</code> (read its reply) and <code>committee_pause</code>.</p>
+          <p>The security model is the grant matrix and nothing else:</p>
+          <ul class="checks">
+            <li>An expert must opt in as <em>Reachable</em> before anyone can touch it.</li>
+            <li>You grant each manager <code>read</code>, <code>post</code> and <code>pause</code> separately, per expert.</li>
+            <li>A manager can never act on another manager, and the caller's identity comes from the per-workspace connection, not from anything it claims.</li>
+          </ul>
+        </section>
+
+        <section id="history">
+          <h2>Session history and resume</h2>
+          <p>The sessions list is a durable record of past work across the whole fleet, with readable auto-generated titles, tags from rolling summaries, search, and cost. Resume <em>any</em> session in <em>any</em> workspace — including one whose original workspace you've since deleted. See <a href="memory.html">Memory &amp; automations</a> for how transcripts are stored and searched.</p>
+        </section>
+
+        <section id="drop">
+          <h2>Drop in anything</h2>
+          <figure class="doc-fig"><img src="../assets/img/drag-drop.png" width="2000" height="1040" alt="Drop overlay: Drop to add to this workspace, api-migrator, /workspace/_dropped/."></figure>
+          <p>Drag files, pasted screenshots, web content or text onto the window and they land in the selected workspace's <code>_dropped/</code> folder, with the path copied to your clipboard for the next prompt. The window is the agent's inbox.</p>
+        </section>
+      </article>

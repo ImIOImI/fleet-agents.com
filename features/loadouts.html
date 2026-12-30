@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loadouts — Fleet</title>
+  <meta name="description" content="How Fleet loadouts work: installable bundles of skills, commands, rules, config, hooks, setup scripts and automations, reviewed before install, reverted cleanly, and published as OCI artifacts.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://fleet-agents.com/features/loadouts.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Loadouts — Fleet">
+  <meta property="og:description" content="How Fleet loadouts work: installable bundles of skills, commands, rules, config, hooks, setup scripts and automations, reviewed before install, reverted cleanly, and published as OCI artifacts.">
+  <meta property="og:image" content="https://fleet-agents.com/assets/img/top-strip-chips.png">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav wrap">
+    <a class="brand" href="../" aria-label="Fleet home">
+      <span class="brand-mark" aria-hidden="true">f</span> Fleet
+    </a>
+    <nav aria-label="Primary">
+      <a href="./">Features</a>
+      <a href="plugins.html">Plugins</a>
+      <a href="../#download">Download</a>
+      <a href="https://github.com/ImIOImI/claude-fleet">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="doc-layout wrap">
+    <aside class="doc-side">
+      <nav aria-label="Feature deep dives">
+        <p class="doc-side-h">Deep dives</p>
+        <ul>
+          <li><a href="./">Overview</a></li>
+          <li><a href="fleet.html">Fleet &amp; observability</a></li>
+          <li><a href="memory.html">Memory &amp; automations</a></li>
+          <li><a href="network.html">Network gateway</a></li>
+          <li><a href="credentials.html">Credentials</a></li>
+          <li><a href="run-modes.html">Run modes</a></li>
+          <li><a href="agents.html">Agents &amp; models</a></li>
+          <li><a href="loadouts.html" aria-current="page">Loadouts</a></li>
+          <li><a href="plugins.html">Plugin interface</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <main id="main" class="doc">
+<article>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Deep dive</p>
+        <h1>Loadouts</h1>
+        <p class="doc-lede">Setting up an agent well takes work: skills, slash commands, rules, a <code>CLAUDE.md</code>, MCP servers, hooks, tools to install. A <strong>loadout</strong> packages all of that so you can equip any workspace in one click — and take it off again just as cleanly.</p>
+
+        <figure class="doc-fig doc-fig-sm"><img src="../assets/img/loadouts.png" width="718" height="794" alt="The loadout browser: Committee Manager, Conventional Commits and committee experts, filterable by tag, with sources and Install buttons."></figure>
+
+        <section id="format">
+          <h2>What's in a loadout</h2>
+          <p>A loadout is a folder with a <code>loadout.md</code> — YAML frontmatter plus a markdown body — and files arranged by convention:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Part</th><th scope="col">What it does</th></tr></thead>
+              <tbody>
+                <tr><td><code>loadout.md</code> frontmatter</td><td>Title, description, version, tags, dependencies on other loadouts and tools, setup scripts and prompts.</td></tr>
+                <tr><td><code>skills/</code>, <code>commands/</code>, <code>agents/</code>, <code>rules/</code>, <code>output-styles/</code></td><td>Copied into the workspace's <code>.claude/</code>.</td></tr>
+                <tr><td><code>CLAUDE.md</code></td><td>Appended to the workspace's <code>CLAUDE.md</code> inside marked start/end lines.</td></tr>
+                <tr><td><code>settings.json</code>, <code>.mcp.json</code>, hooks</td><td>Merged into the workspace's config: settings by top-level key, MCP servers by name, hooks per event.</td></tr>
+                <tr><td><code>scripts</code></td><td>Setup commands run in the container at install, each with an optional <code>unless</code> check that skips it when already done.</td></tr>
+                <tr><td><code>automations/</code></td><td>Automations that bind to the workspace they're installed in.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="install">
+          <h2>Review, install, revert</h2>
+          <ul class="checks">
+            <li><strong>Review first.</strong> Before anything changes, you see every file it drops, every config key and hook it merges, and every script it runs.</li>
+            <li><strong>Never clobbers.</strong> A setting your workspace already has is left alone and the collision is reported, not overwritten.</li>
+            <li><strong>Clean uninstall.</strong> Fleet tracks exactly what it changed, so removing a loadout reverts precisely that and nothing else.</li>
+            <li><strong>Edits are respected.</strong> Updates and reinstalls keep and flag any installed file you've edited since.</li>
+            <li><strong>Applied when idle.</strong> Installing into a running workspace waits until the agent is idle, then reloads its session so the new skills take effect without losing the conversation.</li>
+            <li><strong>Scripts on your computer need consent.</strong> An automation with a step that runs on the host isn't installed unless you tick the box that allows it.</li>
+          </ul>
+        </section>
+
+        <section id="registry">
+          <h2>Published as OCI artifacts</h2>
+          <p>Loadouts are distributed through ordinary container registries such as GitHub Container Registry. Each loadout is one OCI artifact, with one layer per file named by its path, so a pull reconstructs the folder exactly; metadata travels in manifest annotations, and each source publishes an index for fast browsing.</p>
+          <ul class="checks">
+            <li><strong>Sources.</strong> Add any <code>ghcr.io/owner/repo</code> source, public or private (with a token).</li>
+            <li><strong>Updates.</strong> Fleet notices when a source has a newer version than you installed and offers an explicit update; it never updates silently.</li>
+            <li><strong>Safe pulls.</strong> Layer paths are checked so a malicious artifact can't write outside its folder, and blob sizes are capped.</li>
+            <li><strong>Favorites and tags</strong> make a large library manageable.</li>
+          </ul>
+          <p>The public collection lives at <a href="https://github.com/ImIOImI/claude-fleet-loadouts">claude-fleet-loadouts</a>, including the Committee manager and experts, conventional commits, spec-driven development, a loadout-authoring skill, and <code>git-sync</code> for sharing folders between machines.</p>
+        </section>
+
+        <section id="secrets">
+          <h2>Reusable and secret-free</h2>
+          <p>Loadouts install into arbitrary workspaces, so they carry no secrets. A loadout that needs a runtime installs it in user space with an <code>unless</code>-guarded script, since containers run without root. With the planned <a href="plugins.html">plugin interface</a>, loadouts will declare which integrations they require instead of carrying MCP credentials at all.</p>
+        </section>
+      </article>
+      <nav class="doc-pager" aria-label="More deep dives"><a class="prev" href="agents.html"><span>Previous</span>Agents &amp; models</a><a class="next" href="plugins.html"><span>Next</span>Plugin interface</a></nav>
+    </main>
+  </div>
+
+  <footer class="foot wrap">
+    <span>Fleet · <a href="https://github.com/ImIOImI/claude-fleet">Source on GitHub</a></span>
+    <span>Not affiliated with any AI model provider.</span>
+  </footer>
+</body>
+</html>

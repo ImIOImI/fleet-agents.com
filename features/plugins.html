@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plugin interface — Fleet</title>
+  <meta name="description" content="The design for Fleet&#x27;s integration plugins: one interface, four capability shapes and shared grant, approval, audit and vault services for every integration that reaches into a workspace — GitHub, AWS, GCP, Azure, Kubernetes, Doppler, Twingate and hosted MCP servers.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://fleet-agents.com/features/plugins.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Plugin interface — Fleet">
+  <meta property="og:description" content="The design for Fleet&#x27;s integration plugins: one interface, four capability shapes and shared grant, approval, audit and vault services for every integration that reaches into a workspace — GitHub, AWS, GCP, Azure, Kubernetes, Doppler, Twingate and hosted MCP servers.">
+  <meta property="og:image" content="https://fleet-agents.com/assets/img/top-strip-chips.png">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav wrap">
+    <a class="brand" href="../" aria-label="Fleet home">
+      <span class="brand-mark" aria-hidden="true">f</span> Fleet
+    </a>
+    <nav aria-label="Primary">
+      <a href="./">Features</a>
+      <a href="plugins.html">Plugins</a>
+      <a href="../#download">Download</a>
+      <a href="https://github.com/ImIOImI/claude-fleet">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="doc-layout wrap">
+    <aside class="doc-side">
+      <nav aria-label="Feature deep dives">
+        <p class="doc-side-h">Deep dives</p>
+        <ul>
+          <li><a href="./">Overview</a></li>
+          <li><a href="fleet.html">Fleet &amp; observability</a></li>
+          <li><a href="memory.html">Memory &amp; automations</a></li>
+          <li><a href="network.html">Network gateway</a></li>
+          <li><a href="credentials.html">Credentials</a></li>
+          <li><a href="run-modes.html">Run modes</a></li>
+          <li><a href="agents.html">Agents &amp; models</a></li>
+          <li><a href="loadouts.html">Loadouts</a></li>
+          <li><a href="plugins.html" aria-current="page">Plugin interface</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <main id="main" class="doc">
+<article>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Deep dive</p>
+        <h1>Plugin interface <em class="badge-design">In design</em></h1>
+
+        <aside class="callout" role="note">
+          <strong>This is a design, not a shipped feature.</strong> The plugin interface is a reviewed draft (<a href="https://github.com/ImIOImI/claude-fleet/blob/main/docs/superpowers/specs/2026-12-27-integration-plugins-design.md">read the full design</a>). The integrations it generalizes — GitHub tokens, AWS roles, the network gateway and the credential-expiry drill — already ship; the interface itself, hosted MCP servers and the new cloud integrations don't yet. Details may change.
+        </aside>
+
+        <p class="doc-lede">GitHub and AWS access in Fleet were each hand-built: their own sign-in, policy, helper files, channel to the desktop and audit. Each new integration — GCP, Azure, Kubernetes, a secrets manager, a hosted MCP server — would add another copy. The plugin interface makes every integration that reaches into a workspace go through one contract, with one set of safety rules, one approval flow and one audit stream.</p>
+
+        <nav class="toc" aria-label="On this page">
+          <a href="#shapes">Four shapes</a>
+          <a href="#flow">How a request flows</a>
+          <a href="#interface">The interface</a>
+          <a href="#mcp">Hosted MCP servers</a>
+          <a href="#integrations">Integrations</a>
+          <a href="#security">Security rules</a>
+          <a href="#status">What ships today</a>
+          <a href="#roadmap">Roadmap</a>
+        </nav>
+
+        <section id="shapes">
+          <h2>Four capability shapes</h2>
+          <p>Every integration is a combination of four shapes. A plugin declares which ones it provides, and is reviewed by them; a new shape needs a design change, not a one-off.</p>
+          <div class="shape-grid">
+            <div class="shape"><strong>Credentials</strong><span>Short-lived, scoped tokens minted on demand through the ecosystem's own hook: a git credential helper, AWS <code>credential_process</code>, a kubeconfig <code>exec</code> plugin, cloud metadata emulation.</span></div>
+            <div class="shape"><strong>Secrets</strong><span>Values such as API keys, fetched on demand by a helper that runs a command with them in its environment, so nothing lands on disk.</span></div>
+            <div class="shape"><strong>Network</strong><span>Destinations, host groups and routes, contributed to the workspace gateway's policy rather than a new proxy.</span></div>
+            <div class="shape"><strong>Tools</strong><span>MCP tools and API routes the plugin serves, including wrapped third-party MCP servers.</span></div>
+          </div>
+          <p>Every plugin gets the same <strong>shared services</strong> from the host: plugin-scoped vault storage, a section of the workspace manifest, the grant store and access-request popup, audit, fleet events, a typed settings schema the host renders, and slots in the UI (a Settings panel, a workspace-form section, a banner, a rail entry).</p>
+        </section>
+
+        <section id="flow">
+          <h2>How a request flows</h2>
+          <figure class="net-map">
+            <svg viewBox="0 0 760 330" role="img" aria-labelledby="pl-t pl-d">
+              <title id="pl-t">Plugin request flow</title>
+              <desc id="pl-d">A tool in the workspace asks for a credential or calls a plugin endpoint through its native hook or the broker's loopback forwarder. The request travels over TLS to the gateway, which forwards it over mTLS to the desktop's plugin host. The host checks grants, may ask the user, records an audit event, and has the plugin mint a short-lived credential from the root secret it keeps in the vault, or call the upstream service.</desc>
+              <defs>
+                <marker id="pl-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="nm-head-a"/></marker>
+              </defs>
+              <rect class="nm-net" x="10" y="20" width="200" height="190" rx="12"/>
+              <text class="nm-netlabel" x="22" y="38">workspace (ws-&lt;id&gt;)</text>
+              <rect class="nm-box" x="22" y="48" width="176" height="44" rx="8"/>
+              <text class="nm-t" x="34" y="68">git · aws · kubectl</text>
+              <text class="nm-s" x="34" y="84">unmodified tools</text>
+              <rect class="nm-shim" x="22" y="104" width="176" height="44" rx="8"/>
+              <text class="nm-t" x="34" y="124">native hook</text>
+              <text class="nm-s" x="34" y="140">helper · loopback forwarder</text>
+              <text class="nm-s" x="22" y="176">holds a token only for the</text>
+              <text class="nm-s" x="22" y="192">operation's lifetime</text>
+
+              <rect class="nm-gw" x="262" y="70" width="140" height="96" rx="12"/>
+              <text class="nm-t nm-c" x="332" y="100">cf-gateway</text>
+              <text class="nm-s nm-c" x="332" y="120">identity from the</text>
+              <text class="nm-s nm-c" x="332" y="136">arrival network</text>
+
+              <rect class="nm-app" x="454" y="20" width="296" height="240" rx="12"/>
+              <text class="nm-t" x="468" y="44">Fleet desktop · plugin host</text>
+              <rect class="nm-in" x="468" y="56" width="128" height="34" rx="7"/><text class="nm-s nm-c" x="532" y="77">grants · asks</text>
+              <rect class="nm-in" x="606" y="56" width="128" height="34" rx="7"/><text class="nm-s nm-c" x="670" y="77">audit</text>
+              <rect class="nm-in" x="468" y="98" width="128" height="34" rx="7"/><text class="nm-s nm-c" x="532" y="119">settings · UI</text>
+              <rect class="nm-in" x="606" y="98" width="128" height="34" rx="7"/><text class="nm-s nm-c" x="670" y="119">vault (root secrets)</text>
+              <rect class="nm-shim" x="468" y="146" width="266" height="40" rx="8"/>
+              <text class="nm-t nm-c" x="601" y="171">plugin: github · aws · gcp · …</text>
+              <text class="nm-s" x="468" y="214">mints a scoped credential, or calls</text>
+              <text class="nm-s" x="468" y="230">the upstream service on the tool's behalf</text>
+
+              <path class="nm-mtls" d="M198,126 C230,126 236,118 260,118" marker-end="url(#pl-arr)"/>
+              <text class="nm-l" x="214" y="108">TLS</text>
+              <path class="nm-mtls" d="M402,118 C428,118 430,166 466,166" marker-end="url(#pl-arr)"/>
+              <text class="nm-l" x="408" y="108">mTLS</text>
+              <path class="nm-line" d="M601,260 L601,300" marker-end="url(#pl-arr)"/>
+              <text class="nm-s" x="612" y="296">GitHub · AWS STS · GCP IAM</text>
+            </svg>
+            <figcaption>Proposed design. Today GitHub and AWS follow the same principles with their own code paths.</figcaption>
+          </figure>
+          <p>The workspace never holds a plugin's root credential. Tools call their usual hook; the request reaches the desktop over the encrypted gateway path; the host checks the workspace's grants (asking you if needed) and audits it; and the plugin returns a narrow, short-lived credential — or makes the call itself and returns the result.</p>
+        </section>
+
+        <section id="interface">
+          <h2>The interface</h2>
+          <p>A plugin is a TypeScript module in the desktop app that declares a manifest and returns its contributions. Plugins are first-party and compiled in: no dynamic loading and no third-party plugins for now, though the interface is kept clean enough to open later.</p>
+          <div class="code-wrap"><pre class="code"><code>interface IntegrationPlugin {
+  manifest: {
+    id: string;                    // 'github', 'aws', 'doppler', …
+    shapes: ('credentials' | 'secrets' | 'network' | 'tools')[];
+    kinds: { container?: Shape[]; remote?: Shape[] };
+    dependsOn?: string[];          // Kubernetes → AWS / GCP / Azure
+    vaultScopes: string[];         // host-only storage
+    settings?: SettingsSchema;     // rendered by the host
+  };
+  activate(host: PluginHost): PluginContributions;
+}
+
+interface PluginHost {
+  vault(scope: string): ScopedVault;
+  settings(workspaceId?: string): ResolvedSettings;
+  grants: GrantStore;              // rules, temporary grants
+  requests: AccessRequestQueue;    // the shared popup
+  audit(event: AuditEvent): void;
+  credentialsFrom(plugin: string, req: unknown): Promise&lt;unknown&gt;;
+}
+
+interface PluginContributions {
+  listenerMethods?: Record&lt;string, ListenerHandler&gt;;  // unlisted, per workspace
+  containerFiles?(ws: string): Promise&lt;Record&lt;string, string&gt;&gt;;
+  containerEnv?(ws: string): Promise&lt;Record&lt;string, string&gt;&gt;;
+  gateway?: { destinations?(ws: string): Destination[] };
+  mcp?: HostedMcpServer[];
+  ui?: { settings?, workspaceForm?, banner?, rail? };
+  onRevoke?(ws: string, grant: Grant): Promise&lt;void&gt;;
+}</code></pre></div>
+          <p>Plugins can depend on each other through the host — never directly — so a Kubernetes plugin gets EKS, GKE or AKS tokens from the AWS, GCP or Azure plugin, with the grant check run on both. Each plugin declares which workspace kinds it supports; plugins require the workspace to be behind the network gateway, and don't support local workspaces, where they would protect nothing.</p>
+        </section>
+
+        <section id="mcp">
+          <h2>Hosted MCP servers</h2>
+          <p>Today, an MCP server a loadout adds runs inside each workspace with its credentials copied in. Under the plugin design, plugins can <strong>host</strong> MCP servers for workspaces instead:</p>
+          <ul class="checks">
+            <li><strong>Remote servers</strong> (such as Linear or Sentry) are proxied by the desktop, which does the OAuth once and keeps the token.</li>
+            <li><strong>Local servers</strong> run in plugin-owned, unprivileged containers, never as desktop processes, with egress limited to the hosts the plugin declares.</li>
+            <li><strong>One session per workspace by default</strong>, so nothing one workspace's server remembers leaks into another; sharing a session is an explicit declaration for stateless servers only.</li>
+            <li><strong>Per-workspace tool allowlists, per-tool approval and audit</strong>, and each server appears under its own name in the agent's tool list.</li>
+          </ul>
+          <p>Loadouts will then declare what they <code>require</code> rather than carrying MCP credentials.</p>
+        </section>
+
+        <section id="integrations">
+          <h2>How each integration fits</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Integration</th><th scope="col">Shapes</th><th scope="col">Into the workspace</th><th scope="col">Scoped to</th></tr></thead>
+              <tbody>
+                <tr><td>GitHub</td><td>credentials, tools, network</td><td>git helper and <code>gh</code> wrapper</td><td>repo + level</td></tr>
+                <tr><td>AWS</td><td>credentials</td><td><code>credential_process</code></td><td>role from a catalog</td></tr>
+                <tr><td>GCP</td><td>credentials</td><td>metadata-server emulation on loopback</td><td>service account, by impersonation</td></tr>
+                <tr><td>Azure</td><td>credentials</td><td>managed-identity emulation on loopback</td><td>assumable identity from a catalog</td></tr>
+                <tr><td>Kubernetes</td><td>credentials</td><td>kubeconfig <code>exec</code> helper</td><td>cluster + identity</td></tr>
+                <tr><td>Doppler</td><td>secrets</td><td><code>fleet-secrets run -- &lt;cmd&gt;</code></td><td>project / config</td></tr>
+                <tr><td>Twingate</td><td>network</td><td>gateway destinations and host groups</td><td>resource</td></tr>
+                <tr><td>Terraform</td><td>credentials, network, secrets</td><td>the cloud plugins' hooks, plus a host group</td><td>per provider</td></tr>
+                <tr><td>Hosted MCP (e.g. Linear)</td><td>tools</td><td>its own MCP entry</td><td>tool allowlist</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="security">
+          <h2>Security rules every plugin follows</h2>
+          <ul class="checks">
+            <li><strong>Root secrets stay on the desktop</strong>, in host-only vault scopes no IPC returns.</li>
+            <li><strong>Workspaces get scoped, short-lived credentials or proxied calls</strong>, never the plugin's own credential. If a credential can't be narrowed (a classic token, an Azure user token), the plugin must use a narrower identity or keep it behind a host-side tool.</li>
+            <li><strong>Caller identity comes from the channel</strong>, never from a request body.</li>
+            <li><strong>Mutual TLS on every hop</strong> between the gateway, plugins and the desktop; even the workspace leg is encrypted by a loopback forwarder in the broker.</li>
+            <li><strong>Tool results are untrusted content</strong>, and credentials never travel as tool results.</li>
+            <li><strong>Revocation is the host's job</strong>: removing a grant stops new issuance at once, and plugins revoke issued tokens where the provider allows.</li>
+            <li><strong>Audit is not best-effort.</strong> Upstream services see one user; the audit log is the only per-workspace record.</li>
+            <li><strong>HTTPS interception stays narrow and deferred</strong>: only hosts a plugin claims, a separate name-constrained certificate authority, bodies never logged, and only when tokens and tools can't cover a need.</li>
+            <li><strong>Every credentials plugin declares its real lifetime</strong> — shortest, longest, whether a short lifetime truly ends access, and whether it can revoke — and passes the expiry drill.</li>
+          </ul>
+        </section>
+
+        <section id="status">
+          <h2>What ships today</h2>
+          <ul class="checks">
+            <li><strong>GitHub</strong> per-operation, repo-scoped tokens with rules and access requests — see <a href="credentials.html#github">Credentials</a>.</li>
+            <li><strong>AWS</strong> role assumption through <code>credential_process</code>.</li>
+            <li><strong>The network gateway</strong> with policy, asks and mTLS — the plugins' future network surface. See <a href="network.html">Network gateway</a>.</li>
+            <li><strong>The credential lifetime declaration and expiry drill</strong> for GitHub and AWS, built ahead of the interface.</li>
+          </ul>
+        </section>
+
+        <section id="roadmap">
+          <h2>Roadmap</h2>
+          <ol class="steps">
+            <li><strong>A GitHub comment tool</strong> that can comment on any repo with a configurable approval popup, built on the plugin shapes.</li>
+            <li><strong>The interface and shared services</strong>: grant store, request queue and audit extracted, with no behavior change.</li>
+            <li><strong>GitHub onto the interface</strong>, unchanged for users, including remote workspaces.</li>
+            <li><strong>AWS onto the interface</strong> — the test that the interface is right; if AWS needs special cases, the interface changes first.</li>
+            <li><strong>Gateway contributions</strong>: host groups, per-plugin certificates and the broker's loopback forwarder.</li>
+            <li><strong>Hosted MCP servers.</strong></li>
+            <li><strong>Loadout <code>requires</code></strong>, in both repositories.</li>
+            <li><strong>New integrations</strong>, each with its own short design: GCP, Kubernetes, Doppler, Azure, Twingate.</li>
+          </ol>
+          <p class="note">Out of scope: third-party plugins, dynamic loading, plugin signing or a marketplace, and any component inside workspaces that needs elevated network privileges.</p>
+        </section>
+      </article>
+      <nav class="doc-pager" aria-label="More deep dives"><a class="prev" href="loadouts.html"><span>Previous</span>Loadouts</a></nav>
+    </main>
+  </div>
+
+  <footer class="foot wrap">
+    <span>Fleet · <a href="https://github.com/ImIOImI/claude-fleet">Source on GitHub</a></span>
+    <span>Not affiliated with any AI model provider.</span>
+  </footer>
+</body>
+</html>

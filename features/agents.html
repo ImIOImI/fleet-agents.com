@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agents &amp; models — Fleet</title>
+  <meta name="description" content="Which agents and models Fleet runs: Claude Code with full support, the Pi agent for small local models, a registry for Ollama, llama-server and other Anthropic-compatible endpoints, and other CLI agents in shell tabs.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://fleet-agents.com/features/agents.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Agents &amp; models — Fleet">
+  <meta property="og:description" content="Which agents and models Fleet runs: Claude Code with full support, the Pi agent for small local models, a registry for Ollama, llama-server and other Anthropic-compatible endpoints, and other CLI agents in shell tabs.">
+  <meta property="og:image" content="https://fleet-agents.com/assets/img/top-strip-chips.png">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav wrap">
+    <a class="brand" href="../" aria-label="Fleet home">
+      <span class="brand-mark" aria-hidden="true">f</span> Fleet
+    </a>
+    <nav aria-label="Primary">
+      <a href="./">Features</a>
+      <a href="plugins.html">Plugins</a>
+      <a href="../#download">Download</a>
+      <a href="https://github.com/ImIOImI/claude-fleet">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="doc-layout wrap">
+    <aside class="doc-side">
+      <nav aria-label="Feature deep dives">
+        <p class="doc-side-h">Deep dives</p>
+        <ul>
+          <li><a href="./">Overview</a></li>
+          <li><a href="fleet.html">Fleet &amp; observability</a></li>
+          <li><a href="memory.html">Memory &amp; automations</a></li>
+          <li><a href="network.html">Network gateway</a></li>
+          <li><a href="credentials.html">Credentials</a></li>
+          <li><a href="run-modes.html">Run modes</a></li>
+          <li><a href="agents.html" aria-current="page">Agents &amp; models</a></li>
+          <li><a href="loadouts.html">Loadouts</a></li>
+          <li><a href="plugins.html">Plugin interface</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <main id="main" class="doc">
+<article>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Deep dive</p>
+        <h1>Agents &amp; models</h1>
+        <p class="doc-lede">Fleet isn't tied to one model. Each workspace picks a model — Claude, or any endpoint that speaks the Anthropic Messages API — and an agent to drive it. Here's what each combination gets.</p>
+
+        <section id="claude-code">
+          <h2>Claude Code: full support</h2>
+          <figure class="doc-fig"><img src="../assets/img/model-open.png" width="716" height="212" alt="The model picker: Claude (claude.ai account or API key) and a local Ollama qwen3-coder endpoint."></figure>
+          <p>Claude Code is the agent Fleet is built around. Sign in with a claude.ai account (the login carries across workspaces) or use an API key from the vault. Every feature on this site works with it: transcript-based cost, token and context telemetry, the plan budget, session history and resume, rolling summaries, knowledge capture, the Committee, and automations.</p>
+        </section>
+
+        <section id="endpoints">
+          <h2>Bring your own models</h2>
+          <figure class="doc-fig doc-fig-sm"><img src="../assets/img/endpoint-form.png" width="736" height="560" alt="The add-endpoint form: name, base URL http://127.0.0.1:11434, model qwen3-coder:30b, context length 40960."></figure>
+          <p>Settings → <strong>Model Endpoints</strong> is a registry of model servers: Ollama, llama-server, an internal company gateway, or a cloud service — anything that implements <code>POST /v1/messages</code>. Each entry has a base URL, a model id, an optional small/fast model for background calls, a context length, notes and an API key kept in the vault. <strong>Test connection</strong> checks it before you save.</p>
+          <ul class="checks">
+            <li><strong>One entry for both run modes.</strong> A server on <code>127.0.0.1</code> is rewritten to the host's address for containers, so the same entry serves local and container workspaces.</li>
+            <li><strong>Fleet can run the server for you.</strong> Give it start and stop commands (on Windows or inside a WSL distribution) and an idle timeout; a start/stop control then appears on the endpoint and in every workspace that uses it.</li>
+            <li><strong>Your real key stays put.</strong> A local workspace on a third-party endpoint doesn't inherit your Anthropic API key.</li>
+            <li><strong>Honest costs.</strong> Telemetry works the same, but models without a known price show <code>—</code>, not <code>$0.00</code>.</li>
+          </ul>
+          <p class="note">Local models need room to think. Claude Code's first request is around 35,000 tokens, and Ollama's default 4,096-token context silently truncates it, which looks like random tool failures. Set at least 40,960 — see <a href="https://github.com/ImIOImI/claude-fleet/blob/main/docs/local-models.md">running local models</a>.</p>
+        </section>
+
+        <section id="pi">
+          <h2>Pi, for small local models</h2>
+          <figure class="doc-fig"><img src="../assets/img/agent-endpoint.png" width="718" height="242" alt="A workspace on a local Ollama endpoint with the agent picker: Claude Code or Pi."></figure>
+          <p>Claude Code is designed for frontier models, and its large system prompt is slow for a small model to read on ordinary hardware: about 15,000 tokens before it starts. On an endpoint workspace you can choose the <strong>Pi</strong> coding agent instead, whose opening prompt is about 2,000 tokens. Pi sessions run in the same sandbox with the same network policy and credentials.</p>
+        </section>
+
+        <section id="other">
+          <h2>Other CLI agents</h2>
+          <p>Container workspaces can open plain <strong>shell tabs</strong>. Install Codex, Gemini CLI, Aider or any other terminal agent there and it runs inside the same sandbox, behind the same gateway, with the same credential helpers. What it doesn't get is Fleet's deeper integration — telemetry, summaries and knowledge capture read Claude Code's transcripts.</p>
+        </section>
+      </article>
+      <nav class="doc-pager" aria-label="More deep dives"><a class="prev" href="run-modes.html"><span>Previous</span>Run modes</a><a class="next" href="loadouts.html"><span>Next</span>Loadouts</a></nav>
+    </main>
+  </div>
+
+  <footer class="foot wrap">
+    <span>Fleet · <a href="https://github.com/ImIOImI/claude-fleet">Source on GitHub</a></span>
+    <span>Not affiliated with any AI model provider.</span>
+  </footer>
+</body>
+</html>
