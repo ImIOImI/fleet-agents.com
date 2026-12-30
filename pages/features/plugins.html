@@ -12,6 +12,7 @@
         <nav class="toc" aria-label="On this page">
           <a href="#shapes">Four shapes</a>
           <a href="#flow">How a request flows</a>
+          <a href="#example">Example: GitHub</a>
           <a href="#interface">The interface</a>
           <a href="#mcp">Hosted MCP servers</a>
           <a href="#integrations">Integrations</a>
@@ -78,6 +79,73 @@
             <figcaption>How a credentials request travels from an unmodified tool to a plugin and back.</figcaption>
           </figure>
           <p>The workspace never holds a plugin's root credential. Tools call their usual hook; the request reaches the desktop over the encrypted gateway path; the host checks the workspace's grants (asking you if needed) and audits it; and the plugin returns a narrow, short-lived credential — or makes the call itself and returns the result.</p>
+        </section>
+
+        <section id="example">
+          <h2>Example: the GitHub plugin, end to end</h2>
+          <p>Here is exactly what an agent's <code>gh</code> and <code>git</code> commands go through in a container workspace — what's in the image, what Fleet adds, and what happens on every call.</p>
+
+          <h3>What's in the image</h3>
+          <p>The runner image ships the ordinary, unmodified <code>gh</code> at <code>/usr/local/bin/gh</code> and <code>git</code>. Nothing GitHub-specific is baked in, and the image holds no credentials.</p>
+
+          <h3>What Fleet adds when it creates the container</h3>
+          <p>Every container gets its own folder from the desktop, mounted at <code>/fleet/mcp</code>:</p>
+          <div class="code-wrap"><pre class="code"><code>/fleet/mcp/
+├── bin/gh          <span class="c-com"># three-line shim, first on PATH</span>
+├── gh-cred.cjs     <span class="c-com"># the GitHub helper: plain Node, no dependencies</span>
+├── aws-cred.cjs    <span class="c-com"># the AWS helper, same pattern</span>
+├── aws-config      <span class="c-com"># AWS profiles that point at aws-cred.cjs</span>
+├── bridge.cjs      <span class="c-com"># the agent's link to Fleet's MCP tools</span>
+└── mcp.sock        <span class="c-com"># this workspace's private channel to the desktop</span>
+                    <span class="c-com">#   (on Windows: a per-workspace token, sent over TLS via the gateway)</span></code></pre></div>
+          <p>…and a few environment variables:</p>
+          <div class="code-wrap"><pre class="code"><code>PATH=/fleet/mcp/bin:…                <span class="c-com"># the shim shadows the real gh</span>
+GIT_CONFIG_COUNT=3
+GIT_CONFIG_KEY_0=credential.https://github.com.helper       <span class="c-com"># ""  → forget the image's helpers</span>
+GIT_CONFIG_KEY_1=credential.https://github.com.helper       <span class="c-com"># "!node /fleet/mcp/gh-cred.cjs git-credential"</span>
+GIT_CONFIG_KEY_2=credential.https://github.com.useHttpPath  <span class="c-com"># true → git says which repo</span>
+<span class="c-com"># GH_TOKEN and GITHUB_TOKEN are removed: no long-lived token in the environment</span></code></pre></div>
+          <p>The shim is the whole of how <code>gh</code> is exposed:</p>
+          <div class="code-wrap"><pre class="code"><code>#!/bin/sh
+<span class="c-com"># Written by claude-fleet: runs gh with a per-operation GitHub token.</span>
+exec node "$(dirname "$0")/../gh-cred.cjs" gh -- "$@"</code></pre></div>
+
+          <h3>What happens when an agent runs <code>gh pr create -R acme/api</code></h3>
+          <ol class="steps">
+            <li><strong>The shim runs the helper.</strong> Because <code>/fleet/mcp/bin</code> is first on <code>PATH</code>, the agent's <code>gh</code> is the shim, which hands the arguments to <code>gh-cred.cjs</code>.</li>
+            <li><strong>The helper works out the repo and the level.</strong> The repo comes from <code>-R</code>, <code>GH_REPO</code>, a URL argument, a <code>gh api repos/&lt;owner&gt;/&lt;repo&gt;/…</code> path, or the folder's git remotes. The level comes from the command: <code>pr create</code> needs <em>Write + PRs</em>, <code>pr view</code> needs <em>Read</em>. Commands with no repo, like <code>gh auth status</code>, just run without a token.</li>
+            <li><strong>It asks the desktop for a token</strong> over the workspace's private channel: <code>fleet/githubToken { repo: "acme/api", level: "write-prs", op: "gh pr create" }</code>. The desktop knows which workspace is asking from the channel itself — the request can't claim to be anyone else.</li>
+            <li><strong>The desktop checks the rules.</strong> The workspace's GitHub access rules must cover <code>acme/api</code> at that level, and the sign-in must be ready.</li>
+            <li><strong>It mints a token for this one call.</strong> The desktop asks GitHub to narrow your sign-in to <code>acme/api</code> with exactly the permissions <em>Write + PRs</em> needs, records the token in the keychain so it can be revoked even after a crash, and writes an audit entry.</li>
+            <li><strong>The real <code>gh</code> runs.</strong> The helper starts <code>/usr/local/bin/gh</code> with <code>GH_TOKEN</code> set in that one child process and passes input and output straight through. The token is never printed, so an agent reading its tool output can't collect it.</li>
+            <li><strong>The token is revoked.</strong> When <code>gh</code> exits, the helper tells the desktop, which revokes the token at GitHub. The agent sees <code>gh</code>'s own output and exit code, as if Fleet weren't there.</li>
+          </ol>
+
+          <h3>When no rule covers the repo</h3>
+          <figure class="term">
+            <pre><span class="t-dim">$</span> gh issue list -R acme/billing
+claude-fleet: acme/billing isn't in this workspace's access. Asking you in the app… (waits up to 5 min)</pre>
+            <figcaption>What the agent sees</figcaption>
+          </figure>
+          <p>The desktop opens an access request. If you allow it — for a while, at a level you pick — the helper retries and the command runs. If you deny it, the agent gets one clear line explaining why, and Fleet remembers the denial briefly so a retry loop can't spam you.</p>
+
+          <h3><code>git push</code> takes the same path</h3>
+          <p>Git calls the helper as its credential helper, with the repo in the request. The helper looks at the git command that called it — <code>push</code> needs <em>Write</em>, a fetch or clone needs <em>Read</em> — gets a token the same way, and hands it back to git. It refuses to print a token to a terminal, so running the helper by hand reveals nothing. The token is revoked when git finishes.</p>
+
+          <h3>Safety nets</h3>
+          <ul class="checks">
+            <li>Any token still outstanding after 15 minutes is revoked.</li>
+            <li>If the app was killed mid-operation, the tokens it had issued are revoked on the next start.</li>
+            <li>Signing out, switching to a different GitHub App, or saving a new client secret revokes every outstanding token.</li>
+            <li>Every issue, refusal and revoke is audited with the workspace, repo, level and account — never the token.</li>
+          </ul>
+
+          <h3>The AWS plugin, side by side</h3>
+          <p>AWS uses the same pattern with AWS's own hook. Each assigned role becomes a profile in <code>/fleet/mcp/aws-config</code>:</p>
+          <div class="code-wrap"><pre class="code"><code>[default]
+credential_process = node /fleet/mcp/aws-cred.cjs dev-readonly
+region = us-east-1</code></pre></div>
+          <p>When the AWS CLI, an SDK or Terraform needs credentials, it runs that command; the helper asks the desktop over the same private channel, and the desktop returns short-lived STS credentials for that role.</p>
         </section>
 
         <section id="interface">
