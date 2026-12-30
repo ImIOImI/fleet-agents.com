@@ -331,3 +331,6 @@ code { font-family: var(--mono); font-size: 0.88em; padding: 1px 5px; border-rad
 }
 
 .plugins-teaser { padding-block: 8px 24px; }
+.tag-planned { background: color-mix(in oklch, oklch(78% 0.14 75) 18%, transparent); color: oklch(72% 0.14 75); }
+.callout-info { border-color: color-mix(in oklch, var(--accent) 45%, transparent); background: var(--accent-soft); }
+@media (prefers-color-scheme: light) { .tag-planned { color: oklch(48% 0.13 60); } }
