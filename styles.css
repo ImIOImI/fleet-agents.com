@@ -334,3 +334,10 @@ code { font-family: var(--mono); font-size: 0.88em; padding: 1px 5px; border-rad
 .tag-planned { background: color-mix(in oklch, oklch(78% 0.14 75) 18%, transparent); color: oklch(72% 0.14 75); }
 .callout-info { border-color: color-mix(in oklch, var(--accent) 45%, transparent); background: var(--accent-soft); }
 @media (prefers-color-scheme: light) { .tag-planned { color: oklch(48% 0.13 60); } }
+
+/* Per-card "Learn more" links */
+.learn { margin: 14px 0 0 !important; }
+.learn .sep { color: var(--ink-2); margin: 0 6px; }
+.feature .learn { margin-top: 12px !important; }
+.card-body { flex: 1; display: flex; flex-direction: column; }
+.card-body > .learn { margin-top: auto !important; padding-top: 14px; }

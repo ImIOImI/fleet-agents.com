@@ -82,6 +82,7 @@
           <h3>Run a whole fleet at once</h3>
           <p>Drive several agent sessions in a single window — one keyboard, one set of credentials. The top strip shows every workspace's live state and what it's doing right now.</p>
           <p class="why">Delegate in parallel and supervise it all from one place.</p>
+          <p class="learn"><a class="more" href="features/fleet.html#window" aria-label="Learn more about the fleet window">Learn more →</a></p>
         </div>
         <img src="assets/img/top-strip-chips.png" width="2080" height="184" loading="lazy"
              alt="Workspace chips showing one active, one working, one paused.">
@@ -92,6 +93,7 @@
           <h3>Every agent fully sandboxed</h3>
           <p>Each workspace runs in its own Docker container against a private folder, on the image you choose, under CPU and memory caps you set, on a private network behind Fleet's gateway. Agents only see what you mount in and reach only what you allow.</p>
           <p class="why">Let agents run at full tilt without stepping on each other — or on your machine.</p>
+          <p class="learn"><a class="more" href="features/run-modes.html#container" aria-label="Learn more about container sandboxes">Learn more →</a></p>
         </div>
         <img src="assets/img/workspace-card.png" width="960" height="468" loading="lazy"
              alt="Workspace settings: private bind mount, shared folder, runner image, CPU and memory limits.">
@@ -102,6 +104,7 @@
           <h3>See every token and tool call</h3>
           <p>A live observability rail reads the agent's own transcript — never scraped from the screen. Per-session cost, a per-turn sparkline, full token breakdown, context bars, and recent tool calls with errors flagged.</p>
           <p class="why">Know what each agent is doing and costing, in real time.</p>
+          <p class="learn"><a class="more" href="features/fleet.html#observability" aria-label="Learn more about observability">Learn more →</a></p>
         </div>
         <img class="tall" src="assets/img/observability-rail.png" width="680" height="1520" loading="lazy"
              alt="Observability rail: plan-usage gauge, cost graph, token breakdown, context bars, recent tools.">
@@ -112,6 +115,7 @@
           <h3>Experts that never lose the thread</h3>
           <p>An in-container broker owns every agent process, so sessions outlive any disconnect. Pause a workspace, quit the app, come back tomorrow, resume — with in-memory context intact.</p>
           <p class="why">Build specialists that learn your codebase once and wake up ready to act.</p>
+          <p class="learn"><a class="more" href="features/fleet.html#experts" aria-label="Learn more about expert workspaces">Learn more →</a></p>
         </div>
         <img src="assets/img/chip-lifecycle-menu.png" width="840" height="600" loading="lazy"
              alt="A paused workspace's menu offering Resume.">
@@ -122,6 +126,7 @@
           <h3>Orchestrate with the Committee</h3>
           <p>Pick a manager workspace and grant it read, post, or pause rights over expert workspaces that opted in. The grant is the whole security model.</p>
           <p class="why">Compose an architect, a reviewer, and an implementer into a team you can see and control.</p>
+          <p class="learn"><a class="more" href="features/fleet.html#committee" aria-label="Learn more about the Committee">Learn more →</a></p>
         </div>
         <img src="assets/img/committee-matrix.png" width="672" height="796" loading="lazy"
              alt="Committee matrix: a manager's read, post, and pause grants over expert workspaces.">
@@ -132,6 +137,7 @@
           <h3>Stay inside your plan's budget</h3>
           <p>A fleet-wide gauge tracks tokens spent across every workspace in the current rolling window, tinting amber then red as you near the ceiling.</p>
           <p class="why">One honest number, so a runaway agent can't quietly burn the window for the rest.</p>
+          <p class="learn"><a class="more" href="features/fleet.html#budget" aria-label="Learn more about the plan budget">Learn more →</a></p>
         </div>
         <img src="assets/img/plan-usage-tokens.png" width="960" height="564" loading="lazy"
              alt="Plan-usage gauge at 23% remaining above a per-turn token sparkline.">
@@ -142,6 +148,7 @@
           <h3>Drop in anything</h3>
           <p>Drag files, screenshots, web content, or text onto the window and it lands in the selected workspace, with the path on your clipboard for your next prompt.</p>
           <p class="why">The window is the agent's inbox.</p>
+          <p class="learn"><a class="more" href="features/fleet.html#drop" aria-label="Learn more about drag and drop">Learn more →</a></p>
         </div>
         <img src="assets/img/drag-drop.png" width="2000" height="1040" loading="lazy"
              alt="Drop overlay: Drop to add to this workspace, api-migrator, /workspace/_dropped/.">
@@ -166,6 +173,7 @@
             <span class="tag">Automations</span>
             <h3>Put the fleet on a schedule</h3>
             <p>Define automations in YAML. They fire on a cron schedule, on demand, or on events such as a session going idle, a workspace starting, or a new todo. Steps send prompts to a live or fresh session, or run scripts in a container or on your computer. An agent can choose when its automation runs next, results land in your inbox, and a failed run sends you a notification. Agents can even draft new automations for you to approve.</p>
+          <p class="learn"><a class="more" href="features/memory.html#automations" aria-label="Learn more about automations">Learn more →</a></p>
           </div>
         </article>
 
@@ -187,6 +195,7 @@
             <span class="tag">Knowledge</span>
             <h3>Knowledge that writes itself</h3>
             <p>Background forks of your live sessions pull out the durable parts — decisions, root causes, gotchas, dead ends and why — and record each as a short claim linked to its source. Before re-investigating anything, an agent checks what the fleet already knows.</p>
+          <p class="learn"><a class="more" href="features/memory.html#knowledge" aria-label="Learn more about knowledge capture">Learn more →</a></p>
           </div>
         </article>
 
@@ -206,6 +215,7 @@
             <span class="tag">Vector search</span>
             <h3>Search by meaning</h3>
             <p>Turns, summaries, and knowledge are embedded on your machine by a small local model (bge-small) in a sandboxed sidecar and stored as vectors beside the transcripts. Agents search the whole fleet's history by meaning, not just keywords — and nothing is sent to a third party.</p>
+          <p class="learn"><a class="more" href="features/memory.html#vectors" aria-label="Learn more about vector search">Learn more →</a></p>
           </div>
         </article>
 
@@ -227,6 +237,7 @@
             <span class="tag">Summaries</span>
             <h3>Rolling session summaries</h3>
             <p>As a session runs, Fleet writes chapter summaries with tags, each picking up where the last left off, and gives the session a readable title. Skim what a long session did in seconds; search finds the right chapter.</p>
+          <p class="learn"><a class="more" href="features/memory.html#summaries" aria-label="Learn more about rolling summaries">Learn more →</a></p>
           </div>
         </article>
 
@@ -244,6 +255,7 @@
             <span class="tag">Transcript DB</span>
             <h3>Every session, on the record</h3>
             <p>Every event an agent writes lands in a local database — SQLite by default, or Postgres. A durable mirror keeps the full transcript after the agent compacts its context, outside every container. Resume any session in any workspace, or let agents query their own history.</p>
+          <p class="learn"><a class="more" href="features/memory.html#db" aria-label="Learn more about the transcript database">Learn more →</a></p>
           </div>
         </article>
       </div>
@@ -338,6 +350,7 @@
             <span class="tag">On demand</span>
             <h3>Ask, then allow — for as long as you choose</h3>
             <p>When a workspace reaches somewhere its policy says to ask about, the connection waits while Fleet shows you who wants what and why. Allow it for 15 minutes or forever, for one host, a known host group, or the whole internet. Grants apply live, with no restart.</p>
+          <p class="learn"><a class="more" href="features/network.html#asks" aria-label="Learn more about access requests">Learn more →</a></p>
           </div>
         </article>
         <article class="card">
@@ -352,6 +365,7 @@
               <li>Launched containers never reach the workspace; the workspace reaches their services by name.</li>
               <li>Each workspace's link to the gateway uses its own client certificate from a CA the app creates on your machine, and the workspace is identified by the network its traffic arrives on — no token inside to steal.</li>
             </ul>
+          <p class="learn"><a class="more" href="features/network.html#policy" aria-label="Learn more about network policy">Learn more →</a></p>
           </div>
         </article>
       </div>
@@ -375,6 +389,7 @@
               <li>Per-workspace rules: repos or wildcards, public and private, from read up to write, PRs and CI, with optional expiry.</li>
               <li>An agent that needs another repo asks for it; you approve or deny in a popup.</li>
             </ul>
+          <p class="learn"><a class="more" href="features/credentials.html#github" aria-label="Learn more about GitHub tokens">Learn more →</a></p>
           </div>
         </article>
         <article class="card">
@@ -389,6 +404,7 @@
               <li>Assigned roles show up as standard AWS profiles; credentials are issued on demand through <code>credential_process</code> and expire on their own. The CLI, SDKs, and Terraform just work.</li>
               <li>Change a workspace's roles and running sessions pick it up without a restart.</li>
             </ul>
+          <p class="learn"><a class="more" href="features/credentials.html#aws" aria-label="Learn more about AWS roles">Learn more →</a></p>
           </div>
         </article>
       </div>
@@ -407,6 +423,7 @@
             <span class="tag">Container</span>
             <h3>In a sandbox</h3>
             <p>Each workspace gets its own Docker container, private folder, CPU and memory caps, and private network. Pause it, quit the app, and resume tomorrow with every session intact.</p>
+          <p class="learn"><a class="more" href="features/run-modes.html#container" aria-label="Learn more about container workspaces">Learn more →</a></p>
           </div>
         </article>
         <article class="card">
@@ -416,6 +433,7 @@
             <span class="tag">Local</span>
             <h3>On your machine</h3>
             <p>The agent runs as a host process in a folder you choose: natively, under WSL, or through your own launcher command. No Docker required, so it's the fastest way to start.</p>
+          <p class="learn"><a class="more" href="features/run-modes.html#local" aria-label="Learn more about local workspaces">Learn more →</a></p>
           </div>
         </article>
         <article class="card">
@@ -425,6 +443,7 @@
             <span class="tag">Remote</span>
             <h3>On a server</h3>
             <p>Connect to a workspace hosted on a server or Kubernetes cluster by its URL. Sessions keep working while your laptop sleeps, and they show up in the same fleet view as your local ones.</p>
+          <p class="learn"><a class="more" href="features/run-modes.html#remote" aria-label="Learn more about remote workspaces">Learn more →</a></p>
           </div>
         </article>
       </div>
@@ -442,6 +461,7 @@
             <span class="tag tag-full">Full support</span>
             <h3>Claude Code</h3>
             <p>Everything on this page, including live cost, token, and context telemetry, plan-usage tracking, session history with resume, knowledge capture, and Committee orchestration.</p>
+          <p class="learn"><a class="more" href="features/agents.html#claude-code" aria-label="Learn more about Claude Code support">Learn more →</a></p>
           </div>
         </article>
         <article class="card">
@@ -451,6 +471,7 @@
             <span class="tag">Built in</span>
             <h3>Pi, for small local models</h3>
             <p>On a local model, a workspace can run the Pi coding agent instead. Its opening prompt is several times shorter (about 2K tokens to Claude Code's 15K), so a small model on modest hardware gets to work much sooner.</p>
+          <p class="learn"><a class="more" href="features/agents.html#pi" aria-label="Learn more about the Pi agent">Learn more →</a></p>
           </div>
         </article>
         <article class="card">
@@ -460,6 +481,7 @@
             <span class="tag">Any endpoint</span>
             <h3>Bring your own models</h3>
             <p>Register Ollama, llama-server, or any endpoint that speaks the Anthropic Messages API, with its context length and optional start/stop commands so Fleet can run the server for you. Keys live in the vault and each workspace picks its model. Other CLI agents — Codex, Gemini CLI, Aider — run in a shell tab inside the same sandbox.</p>
+          <p class="learn"><a class="more" href="features/agents.html#endpoints" aria-label="Learn more about model endpoints">Learn more →</a></p>
           </div>
         </article>
       </div>
@@ -480,6 +502,7 @@
               <li>Secrets live in your OS keychain and are injected per workspace; they never touch disk in plaintext.</li>
               <li>No remote orchestrator, no cloud, no telemetry.</li>
             </ul>
+          <p class="learn"><a class="more" href="features/credentials.html#vault" aria-label="Learn more about the vault">Learn more →</a></p>
           </div>
         </article>
         <article class="card">
@@ -489,7 +512,7 @@
             <span class="tag">Loadouts</span>
             <h3>Equip an agent in one click</h3>
             <p>Installable packs of skills, commands, rules, and config, published as OCI artifacts. Browse, favorite, and install them per workspace — applied automatically when the agent goes idle.</p>
-            <p><a href="https://github.com/ImIOImI/claude-fleet-loadouts">Browse loadouts →</a></p>
+          <p class="learn"><a class="more" href="features/loadouts.html" aria-label="Learn more about loadouts">Learn more →</a> <span class="sep" aria-hidden="true">·</span> <a href="https://github.com/ImIOImI/claude-fleet-loadouts">Browse loadouts</a></p>
           </div>
         </article>
       </div>
